@@ -1106,7 +1106,7 @@ function recalculateOrderTotals() {
 
   if (freeThresholdEl) {
     if (isPickup) {
-      freeThresholdEl.innerHTML = `<span class="text-emerald-400 font-semibold">🏪 Самовивіз з ресторану — безкоштовно (вул. Олександрівська, 88)</span>`;
+      freeThresholdEl.innerHTML = `<span class="text-emerald-400 font-semibold">🏪 Самовивіз з ресторану — безкоштовно (вул. Демо-Гриль, 00)</span>`;
     } else if (isFreeDelivery) {
       freeThresholdEl.innerHTML = `<span class="text-emerald-400 font-semibold">🎉 Безкоштовна доставка активна для вашої зони!</span>`;
     } else {
@@ -1784,7 +1784,7 @@ function submitFinalOrder(event) {
   const phone = rawPhone;
 
   let addressStreet = "Вказано при підтвердженні";
-  let fullDetailedAddress = "Самовивіз із ресторану (вул. Олександрівська, 88)";
+  let fullDetailedAddress = "Самовивіз із ресторану (вул. Демо-Гриль, 00)";
   let districtName = "Самовивіз";
   let entrance = "";
   let floor = "";
@@ -1923,7 +1923,7 @@ function submitFinalOrder(event) {
   const successNameEl = document.getElementById("success-name");
   if (successNameEl) successNameEl.textContent = customerName;
   document.getElementById("success-address").textContent = isPickup 
-    ? "🏪 Самовивіз: м. Запоріжжя, вул. Олександрівська, 88 (кафе «Амбар»)"
+    ? "🏪 Самовивіз: м. Запоріжжя, вул. Демо-Гриль, 00 (кафе «Амбар»)"
     : `${districtName}, ${fullDetailedAddress}`;
   document.getElementById("success-phone").textContent = phone;
   document.getElementById("success-time").textContent = deliveryTime;
@@ -2100,7 +2100,7 @@ function submitTableBooking(event) {
     document.getElementById("booking-conf-summary").innerHTML = `
       Стіл на <b>${safeGuests}</b> заброньовано на ім'я <b>${safeName}</b> ${safePhone ? `(${safePhone})` : ""}.<br/>
       Дата та час: <b>${safeDate}, ${safeTime}</b> (${safeHall}).<br/>
-      Адреса: <b>м. Запоріжжя, вул. Олександрівська, 88 (кафе «Амбар»)</b>. Чекаємо на вас!
+      Адреса: <b>м. Запоріжжя, вул. Демо-Гриль, 00 (кафе «Амбар»)</b>. Чекаємо на вас!
     `;
     confirmModal.classList.remove("hidden");
   }
@@ -2488,7 +2488,7 @@ function renderCabinetOrders() {
         statusNoticeHtml = `<div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-200/90 flex items-center gap-2"><span class="material-symbols-outlined text-base text-amber-400">schedule</span><span>Орієнтовний час готовності: <b>~20–30 хв</b>. Чекаємо на вас у кафе «Амбар»!</span></div>`;
       } else if (st.includes("Готовий") || st.includes("видачі") || st.includes("дорозі") || st.includes("очікує")) {
         statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>🥡 Готово до видачі в кафе!</span></span>`;
-        statusNoticeHtml = `<div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-200 flex items-center gap-2"><span class="material-symbols-outlined text-base text-emerald-400">storefront</span><span>Замовлення запаковано! Заберіть за адресою: <b>м. Запоріжжя, вул. Олександрівська, 88</b></span></div>`;
+        statusNoticeHtml = `<div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-200 flex items-center gap-2"><span class="material-symbols-outlined text-base text-emerald-400">storefront</span><span>Замовлення запаковано! Заберіть за адресою: <b>м. Запоріжжя, вул. Демо-Гриль, 00</b></span></div>`;
       } else if (st.includes("Видано") || st.includes("Доставлено")) {
         statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/5 text-stone-300 border border-white/10 flex items-center gap-1"><span>✅ Видано в кафе</span></span>`;
         statusNoticeHtml = `<div class="p-2 rounded-xl bg-white/5 text-[11px] text-stone-400 flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-emerald-400">check_circle</span><span>Замовлення успішно отримано. Смачного!</span></div>`;
@@ -2557,7 +2557,7 @@ function renderCabinetOrders() {
 
         <div class="pt-2 border-t border-white/5 flex items-center justify-between">
           <div class="min-w-0 pr-2">
-            <span class="text-[11px] text-stone-400 block truncate">${isPickup ? "вул. Олександрівська, 88 (кафе «Амбар»)" : `📍 ${escapeHtml(order.address)}`}</span>
+            <span class="text-[11px] text-stone-400 block truncate">${isPickup ? "вул. Демо-Гриль, 00 (кафе «Амбар»)" : `📍 ${escapeHtml(order.address)}`}</span>
             <div class="flex items-center gap-2 flex-wrap mt-0.5">
               <span class="text-xs font-heading font-bold text-amber-400">Разом: ${order.total} ₴</span>
               ${order.bonusesUsed > 0 ? `<span class="text-[10px] text-amber-300 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">Бонуси: -${order.bonusesUsed} ₴</span>` : ""}
@@ -3674,10 +3674,10 @@ function renderAdminDashboard() {
 }
 
 function getCleanNavAddress(o) {
-  if (!o) return "Запоріжжя, вул. Олександрівська, 88";
+  if (!o) return "Запоріжжя, вул. Демо-Гриль, 00";
   const isPickup = o.isPickup || (o.district && o.district.includes("Самовивіз")) || (o.address && o.address.includes("Самовивіз"));
   if (isPickup) {
-    return "Запоріжжя, вул. Олександрівська, 88";
+    return "Запоріжжя, вул. Демо-Гриль, 00";
   }
 
   // Отримуємо базову вулицю та будинок без під'їзду, поверху та квартири
@@ -3955,7 +3955,7 @@ function renderAdminOrders() {
               <span class="material-symbols-outlined text-sm text-amber-400 shrink-0 mt-0.5">location_on</span>
               <span class="leading-snug break-words">
                 ${isPickup 
-                  ? "вул. Олександрівська, 88 (Самовивіз із кафе «Амбар»)" 
+                  ? "вул. Демо-Гриль, 00 (Самовивіз із кафе «Амбар»)"
                   : escapeHtml(o.address)}
               </span>
             </div>
@@ -4765,8 +4765,8 @@ function printOrderReceipt(orderId) {
     <body>
       <div class="text-center">
         <div class="big">КАФЕ «АМБАР»</div>
-        <div>м. Запоріжжя, вул. Олександрівська, 88</div>
-        <div>Тел: 067 613-00-88</div>
+        <div>м. Запоріжжя, вул. Демо-Гриль, 00</div>
+        <div>Тел: +380 (00) 000 00 11</div>
         <div class="divider"></div>
         ${isPickup ? `<div class="tag-pickup">🏪 САМОВИВІЗ З ЗАКЛАДУ</div><br/>` : `<div class="bold">🛵 ДОСТАВКА КУР'ЄРОМ</div>`}
         <div class="big">#${escapeHtml(o.id)}</div>
@@ -4775,7 +4775,7 @@ function printOrderReceipt(orderId) {
       
       <div class="divider"></div>
       <div><b>Клієнт:</b> ${escapeHtml(o.customerName || o.name || "Гість")} (${escapeHtml(o.phone)})</div>
-      <div><b>${isPickup ? "Отримання:" : "Адреса:"}</b> ${isPickup ? "Самовивіз (вул. Олександрівська, 88)" : `${escapeHtml(o.district || "")}, ${escapeHtml(o.address)}`}</div>
+      <div><b>${isPickup ? "Отримання:" : "Адреса:"}</b> ${isPickup ? "Самовивіз (вул. Демо-Гриль, 00)" : `${escapeHtml(o.district || "")}, ${escapeHtml(o.address)}`}</div>
       <div><b>Час:</b> ${escapeHtml(o.deliveryTime)}</div>
       <div><b>Оплата:</b> ${escapeHtml(o.paymentMethod)}</div>
 
