@@ -49,7 +49,7 @@ const AppState = {
   cart: [],
   favorites: [],
   orderType: "delivery", // "delivery" або "pickup" (самовивіз)
-  selectedDistrict: null,
+  selectedDistrict: "voznesenovsky",
   promoCode: "",
   discountPercent: 0,
   bonusesToUse: 0, // кількість бонусів (₴) для списання на поточне замовлення
@@ -90,13 +90,6 @@ function saveState() {
   }
 }
 
-function normalizeMenuSearch(str) {
-  return String(str || "").toLowerCase().normalize("NFC")
-    .replace(/[іїы]/g,"и").replace(/[єэё]/g,"е").replace(/[ґ]/g,"г")
-    .replace(/['’ʼ]/g,"").replace(/[^\p{L}\p{N}]+/gu," ")
-    .replace(/пицца/g,"пица").replace(/су[шс][іи]/g,"суши").trim();
-}
-
 // 3. ВІДМАЛЬОВКА КАТАЛОГУ
 function renderMenuGrid() {
   const container = document.getElementById("food-grid-container");
@@ -104,7 +97,6 @@ function renderMenuGrid() {
   const loadMoreBtn = document.getElementById("load-more-container");
   if (!container) return;
 
-  const searchTerms = normalizeMenuSearch(AppState.searchQuery).split(" ").filter(Boolean);
   const filtered = MENU_ITEMS.filter(item => {
     let matchesCategory = false;
     if (AppState.currentCategory === "favorites") {
@@ -112,8 +104,9 @@ function renderMenuGrid() {
     } else {
       matchesCategory = AppState.currentCategory === "all" || item.category === AppState.currentCategory;
     }
-    const searchable = normalizeMenuSearch([item.name, item.description, item.categoryName].filter(Boolean).join(" "));
-    const matchesSearch = searchTerms.every(term => searchable.includes(term));
+    const matchesSearch = !AppState.searchQuery || 
+      item.name.toLowerCase().includes(AppState.searchQuery.toLowerCase()) ||
+      item.description.toLowerCase().includes(AppState.searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -334,12 +327,9 @@ function resetFilters() {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    if (document.querySelector("dialog[open]")) return;
-    if (!document.getElementById("header-search-expanded")?.classList.contains("hidden")) {
-      clearAndCloseHeaderSearch();
-      document.getElementById("header-search-btn")?.focus();
-    }
-    if (AppState.configuringItem) closeDishConfigurator();
+    clearAndCloseHeaderSearch();
+    closeDishConfigurator();
+    closeTableBookingModal();
   }
 });
 
@@ -655,9 +645,9 @@ function renderCartDrawer() {
             <span class="material-symbols-outlined text-[18px]">delete</span>
           </button>
           <div class="flex items-center gap-1 bg-[#26262e] rounded-full p-1 border border-white/10">
-            <button aria-label="Зменшити кількість" onclick="changeCartItemQty('${item.cartId}', -1)" class="w-6 h-6 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-95 text-xs font-bold">−</button>
+            <button onclick="changeCartItemQty('${item.cartId}', -1)" class="w-6 h-6 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-95 text-xs font-bold">−</button>
             <span class="text-xs font-bold text-white px-1.5">${item.quantity}</span>
-            <button aria-label="Збільшити кількість" onclick="changeCartItemQty('${item.cartId}', 1)" class="w-6 h-6 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-95 text-xs font-bold">+</button>
+            <button onclick="changeCartItemQty('${item.cartId}', 1)" class="w-6 h-6 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-95 text-xs font-bold">+</button>
           </div>
         </div>
       </div>
@@ -1011,7 +1001,137 @@ function setOrderType(type) {
 }
 
 function recalculateOrderTotals() {
-  ambarDemo.updateOrder();
+  const isPickup = AppState.orderType === "pickup";
+  const subtotal = AppState.cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+  const districtInfo = AppState.districts[AppState.selectedDistrict] || AppState.districts.voznesenovsky;
+  
+  const isFreeDelivery = subtotal >= districtInfo.minFree;
+  const deliveryFee = isPickup ? 0 : (isFreeDelivery ? 0 : districtInfo.fee);
+
+  // Знижка за промокодом
+  const discountAmount = Math.round(subtotal * (AppState.discountPercent / 100));
+  const foodTotalAfterPromo = Math.max(0, subtotal - discountAmount);
+
+  // Бонусний рахунок користувача (закриття дір: тільки валідні невід'ємні цілі числа)
+  const userAvailableBonuses = (typeof CabinetState !== "undefined" && CabinetState.user && typeof CabinetState.user.bonuses === "number")
+    ? Math.max(0, Math.floor(CabinetState.user.bonuses))
+    : 0;
+
+  // Максимум бонусів, які можна списати:
+  // Бонуси покривають до 100% вартості страв (foodTotalAfterPromo), але не покривають платну доставку
+  const maxBonusesAllowed = Math.min(userAvailableBonuses, foodTotalAfterPromo);
+
+  // Валідація кількості бонусів до списання
+  if (typeof AppState.bonusesToUse !== "number" || isNaN(AppState.bonusesToUse) || AppState.bonusesToUse < 0) {
+    AppState.bonusesToUse = 0;
+  }
+  if (AppState.bonusesToUse > maxBonusesAllowed) {
+    AppState.bonusesToUse = maxBonusesAllowed;
+  }
+
+  const bonusesUsed = AppState.bonusesToUse;
+
+  // Фінальна сума до сплати
+  const finalTotal = Math.max(0, foodTotalAfterPromo - bonusesUsed + deliveryFee);
+
+  // Прогнозований 5% кешбек нараховується лише на реально сплачену грошима суму страв
+  const payableFoodAmount = Math.max(0, foodTotalAfterPromo - bonusesUsed);
+  const projectedCashback = Math.round(payableFoodAmount * 0.05);
+
+  const subtotalEl = document.getElementById("summary-subtotal");
+  const deliveryEl = document.getElementById("summary-delivery");
+  const discountRow = document.getElementById("summary-discount-row");
+  const discountValEl = document.getElementById("summary-discount-value");
+  const bonusRow = document.getElementById("summary-bonus-row");
+  const bonusValEl = document.getElementById("summary-bonus-value");
+  const totalEl = document.getElementById("summary-total");
+  const freeThresholdEl = document.getElementById("free-delivery-threshold");
+  const zoneNameEl = document.getElementById("detected-zone-name");
+  const zoneTariffEl = document.getElementById("detected-zone-tariff");
+
+  // Оновлення блоку бонусів
+  const bonusBalanceEl = document.getElementById("checkout-available-bonuses");
+  const bonusMaxEl = document.getElementById("checkout-max-bonuses");
+  const bonusInputEl = document.getElementById("checkout-bonus-input");
+  const projectedCashbackEl = document.getElementById("checkout-projected-cashback");
+  const toggleBonusBtn = document.getElementById("btn-toggle-bonuses");
+
+  if (bonusBalanceEl) bonusBalanceEl.textContent = userAvailableBonuses;
+  if (bonusMaxEl) bonusMaxEl.textContent = `${maxBonusesAllowed} ₴`;
+  if (projectedCashbackEl) projectedCashbackEl.textContent = `+${projectedCashback} ₴`;
+
+  if (bonusInputEl && !bonusInputEl.matches(":focus")) {
+    bonusInputEl.value = bonusesUsed > 0 ? bonusesUsed : "";
+  }
+
+  if (bonusRow && bonusValEl) {
+    if (bonusesUsed > 0) {
+      bonusRow.classList.remove("hidden");
+      bonusValEl.textContent = `-${bonusesUsed} ₴`;
+    } else {
+      bonusRow.classList.add("hidden");
+    }
+  }
+
+  if (toggleBonusBtn) {
+    if (userAvailableBonuses <= 0) {
+      toggleBonusBtn.classList.add("hidden");
+      const bonusBlock = document.getElementById("checkout-bonus-input-block");
+      if (bonusBlock) bonusBlock.classList.add("hidden");
+    } else {
+      toggleBonusBtn.classList.remove("hidden");
+      if (bonusesUsed > 0) {
+        toggleBonusBtn.innerHTML = `<span>Списано ${bonusesUsed} ₴</span><span class="material-symbols-outlined text-xs">check</span>`;
+        toggleBonusBtn.className = "px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 font-heading font-bold text-xs transition-all cursor-pointer border border-emerald-500/30 shadow-sm shrink-0 flex items-center gap-1";
+      } else {
+        toggleBonusBtn.innerHTML = `<span>Списати</span><span class="material-symbols-outlined text-xs">redeem</span>`;
+        toggleBonusBtn.className = "px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500 hover:text-black text-[#f59e0b] font-heading font-bold text-xs transition-all cursor-pointer border border-amber-500/30 shadow-sm shrink-0 flex items-center gap-1";
+      }
+    }
+  }
+
+  if (zoneNameEl) zoneNameEl.textContent = districtInfo.name;
+  if (zoneTariffEl) zoneTariffEl.textContent = `від ${districtInfo.minFree} ₴ безкоштовно`;
+
+  if (subtotalEl) subtotalEl.textContent = `${subtotal} ₴`;
+  if (deliveryEl) {
+    if (isPickup) {
+      deliveryEl.textContent = "0 ₴ (Самовивіз)";
+      deliveryEl.className = "font-bold text-emerald-400";
+    } else {
+      deliveryEl.textContent = isFreeDelivery ? "Безкоштовно" : `${deliveryFee} ₴`;
+      deliveryEl.className = isFreeDelivery ? "font-bold text-emerald-400" : "font-bold text-white";
+    }
+  }
+
+  if (freeThresholdEl) {
+    if (isPickup) {
+      freeThresholdEl.innerHTML = `<span class="text-emerald-400 font-semibold">🏪 Самовивіз з ресторану — безкоштовно (вул. Демо-Гриль, 00)</span>`;
+    } else if (isFreeDelivery) {
+      freeThresholdEl.innerHTML = `<span class="text-emerald-400 font-semibold">🎉 Безкоштовна доставка активна для вашої зони!</span>`;
+    } else {
+      const remaining = districtInfo.minFree - subtotal;
+      freeThresholdEl.innerHTML = `<span>Додайте ще страв на <b>${remaining} ₴</b> для безкоштовної доставки</span>`;
+    }
+  }
+
+  if (discountRow) {
+    if (AppState.discountPercent > 0) {
+      discountRow.classList.remove("hidden");
+      discountValEl.textContent = `-${discountAmount} ₴ (${AppState.discountPercent}%)`;
+    } else {
+      discountRow.classList.add("hidden");
+    }
+  }
+
+  if (totalEl) totalEl.textContent = `${finalTotal} ₴`;
+  
+  const orderBtn = document.getElementById("submit-order-btn");
+  if (orderBtn) {
+    orderBtn.textContent = isPickup 
+      ? `Оформити самовивіз • ${finalTotal} ₴` 
+      : `Підтвердити замовлення • ${finalTotal} ₴`;
+  }
 }
 
 function toggleBonusSpending() {
@@ -1524,18 +1644,316 @@ function applyPromoCode() {
 // 8. ВІДКРИТТЯ/ЗАКРИТТЯ ПАНЕЛІ КОШИКА (DRAWER)
 function openCartDrawer() {
   const drawer = document.getElementById("cart-drawer");
-  if (!drawer || drawer.open) return;
-  ambarDemo.configureSchedule("order");
-  ambarDemo.updateOrder();
-  drawer.showModal();
+  const backdrop = document.getElementById("cart-drawer-backdrop");
+  if (drawer && backdrop) {
+    backdrop.classList.remove("hidden");
+    drawer.classList.remove("hidden");
+    setTimeout(() => {
+      drawer.classList.remove("translate-x-full");
+      backdrop.classList.remove("opacity-0");
+    }, 10);
+
+    // Автоматичне підставлення збережених даних клієнта
+    if (typeof CabinetState !== "undefined" && CabinetState.user) {
+      const nameInput = document.getElementById("order-name");
+      const nameBadge = document.getElementById("order-name-from-profile");
+      if (nameInput) {
+        if (CabinetState.user.name && !nameInput.value.trim()) {
+          nameInput.value = CabinetState.user.name;
+          if (nameBadge) nameBadge.classList.remove("hidden");
+        } else if (CabinetState.user.name && nameInput.value.trim() === CabinetState.user.name) {
+          if (nameBadge) nameBadge.classList.remove("hidden");
+        } else if (!CabinetState.user.name && nameBadge) {
+          nameBadge.classList.add("hidden");
+        }
+      }
+
+      const phoneInput = document.getElementById("order-phone");
+      const phoneBadge = document.getElementById("order-phone-from-profile");
+      if (phoneInput) {
+        if (CabinetState.user.phone && !phoneInput.value.trim()) {
+          phoneInput.value = CabinetState.user.phone;
+          if (phoneBadge) phoneBadge.classList.remove("hidden");
+        } else if (CabinetState.user.phone && phoneInput.value.trim() === CabinetState.user.phone) {
+          if (phoneBadge) phoneBadge.classList.remove("hidden");
+        } else if (!CabinetState.user.phone && phoneBadge) {
+          phoneBadge.classList.add("hidden");
+        }
+      }
+
+      const addrInput = document.getElementById("order-address");
+      if (addrInput && !addrInput.value.trim() && CabinetState.user.address) {
+        addrInput.value = CabinetState.user.address;
+        if (typeof handleAddressInput === "function") {
+          handleAddressInput(CabinetState.user.address);
+        }
+      }
+      const entranceInput = document.getElementById("order-entrance");
+      if (entranceInput && !entranceInput.value.trim() && CabinetState.user.entrance) {
+        entranceInput.value = CabinetState.user.entrance;
+      }
+      const floorInput = document.getElementById("order-floor");
+      if (floorInput && !floorInput.value.trim() && CabinetState.user.floor) {
+        floorInput.value = CabinetState.user.floor;
+      }
+      const aptInput = document.getElementById("order-apt");
+      if (aptInput && !aptInput.value.trim() && CabinetState.user.apt) {
+        aptInput.value = CabinetState.user.apt;
+      }
+    }
+  }
 }
 
 function closeCartDrawer() {
-  document.getElementById("cart-drawer")?.close();
+  const drawer = document.getElementById("cart-drawer");
+  const backdrop = document.getElementById("cart-drawer-backdrop");
+  if (drawer && backdrop) {
+    drawer.classList.add("translate-x-full");
+    backdrop.classList.add("opacity-0");
+    setTimeout(() => {
+      drawer.classList.add("hidden");
+      backdrop.classList.add("hidden");
+    }, 300);
+  }
 }
 
-function submitFinalOrder(e) {
-  ambarDemo.submitOrder(e);
+// 9. ОФОРМЛЕННЯ ТА ПІДТВЕРДЖЕННЯ ЗАМОВЛЕННЯ
+function submitFinalOrder(event) {
+  if (event && event.preventDefault) event.preventDefault();
+  if (AppState.cart.length === 0) {
+    showToast("⚠️ Ваш кошик порожній");
+    return;
+  }
+
+  const isPickup = AppState.orderType === "pickup";
+  const nameInput = document.getElementById("order-name");
+  const phoneInput = document.getElementById("order-phone");
+  const nameError = document.getElementById("order-name-error");
+  const phoneError = document.getElementById("order-phone-error");
+
+  const rawName = nameInput ? nameInput.value.trim() : "";
+  const rawPhone = phoneInput ? phoneInput.value.trim() : "";
+  const phoneDigits = rawPhone.replace(/\D/g, "");
+
+  let hasValidationError = false;
+
+  // 1. Обов'язкова валідація імені (не менше 2 символів)
+  if (!rawName || rawName.length < 2) {
+    hasValidationError = true;
+    if (nameInput) {
+      nameInput.classList.add("border-rose-500", "ring-1", "ring-rose-500", "bg-rose-500/10");
+      nameInput.classList.remove("border-white/10");
+    }
+    if (nameError) nameError.classList.remove("hidden");
+  } else {
+    if (nameInput) {
+      nameInput.classList.remove("border-rose-500", "ring-1", "ring-rose-500", "bg-rose-500/10");
+      nameInput.classList.add("border-white/10");
+    }
+    if (nameError) nameError.classList.add("hidden");
+  }
+
+  // 2. Обов'язкова валідація телефону (не менше 9 цифр)
+  if (!rawPhone || phoneDigits.length < 9) {
+    hasValidationError = true;
+    if (phoneInput) {
+      phoneInput.classList.add("border-rose-500", "ring-1", "ring-rose-500", "bg-rose-500/10");
+      phoneInput.classList.remove("border-white/10");
+    }
+    if (phoneError) phoneError.classList.remove("hidden");
+  } else {
+    if (phoneInput) {
+      phoneInput.classList.remove("border-rose-500", "ring-1", "ring-rose-500", "bg-rose-500/10");
+      phoneInput.classList.add("border-white/10");
+    }
+    if (phoneError) phoneError.classList.add("hidden");
+  }
+
+  // Якщо хоча б одне поле незаповнене — повністю блокуємо оформлення
+  if (hasValidationError) {
+    showToast("⚠️ Введіть ім'я та номер телефону для оформлення!");
+    if (!rawName || rawName.length < 2) {
+      nameInput?.focus();
+    } else {
+      phoneInput?.focus();
+    }
+    return;
+  }
+
+  const customerName = rawName;
+  const phone = rawPhone;
+
+  let addressStreet = "Вказано при підтвердженні";
+  let fullDetailedAddress = "Самовивіз із ресторану (вул. Демо-Гриль, 00)";
+  let districtName = "Самовивіз";
+  let entrance = "";
+  let floor = "";
+  let apt = "";
+
+  if (!isPickup) {
+    addressStreet = document.getElementById("order-address")?.value.trim() || "Вказано при підтвердженні";
+    entrance = document.getElementById("order-entrance")?.value.trim() || "";
+    floor = document.getElementById("order-floor")?.value.trim() || "";
+    apt = document.getElementById("order-apt")?.value.trim() || "";
+    districtName = AppState.districts[AppState.selectedDistrict]?.name || "Запоріжжя";
+
+    fullDetailedAddress = addressStreet;
+    const extraParts = [];
+    if (entrance) extraParts.push(`під'їзд ${entrance}`);
+    if (floor) extraParts.push(`поверх ${floor}`);
+    if (apt) extraParts.push(`кв./офіс ${apt}`);
+    if (extraParts.length > 0 && addressStreet !== "Вказано при підтвердженні") {
+      fullDetailedAddress += `, ${extraParts.join(", ")}`;
+    }
+  }
+
+  const paymentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || (isPickup ? "Оплата при отриманні в кафе" : "Готівкою кур'єру");
+  
+  const deliveryType = document.querySelector('input[name="delivery_time"]:checked')?.value || "asap";
+  let deliveryTime = isPickup ? "Якнайшвидше (готовність ~20–30 хв)" : "Якнайшвидше (35-45 хв)";
+  if (deliveryType === "exact") {
+    const dateVal = document.getElementById("exact-delivery-date")?.value || "Сьогодні";
+    const timeVal = document.getElementById("exact-delivery-time")?.value || "19:00";
+    deliveryTime = isPickup ? `Самовивіз на час: ${dateVal}, о ${timeVal}` : `На точний час: ${dateVal}, о ${timeVal}`;
+  }
+
+  const orderNum = `AB-${Math.floor(100000 + Math.random() * 900000)}`;
+
+  // Розрахунок сум з урахуванням знижки та бонусів
+  const subtotal = AppState.cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const district = AppState.districts[AppState.selectedDistrict] || AppState.districts.voznesenovsky;
+  const isFreeDelivery = subtotal >= district.minFree;
+  const deliveryFee = isPickup ? 0 : (isFreeDelivery ? 0 : district.fee);
+  const discountAmount = Math.round((subtotal * AppState.discountPercent) / 100);
+  const foodTotal = Math.max(0, subtotal - discountAmount);
+
+  // Валідація та списання бонусів (закриття дір: строга перевірка наявного балансу)
+  const currentAvailableBonuses = (typeof CabinetState !== "undefined" && CabinetState.user && typeof CabinetState.user.bonuses === "number")
+    ? Math.max(0, Math.floor(CabinetState.user.bonuses))
+    : 0;
+  const bonusesUsed = Math.min(Math.max(0, Math.floor(AppState.bonusesToUse || 0)), Math.min(currentAvailableBonuses, foodTotal));
+  
+  const payableFood = Math.max(0, foodTotal - bonusesUsed);
+  const finalTotal = Math.max(0, payableFood + deliveryFee);
+
+  // 5% кешбек нараховується ТІЛЬКИ на реально сплачену грошима суму страв
+  const earnedBonus = Math.round(payableFood * 0.05);
+
+  // Автоматичний запис замовлення в Особистий кабінет
+  if (typeof CabinetState !== "undefined") {
+    const orderRecord = {
+      id: orderNum,
+      orderType: isPickup ? "pickup" : "delivery",
+      customerName: customerName,
+      name: customerName,
+      date: new Date().toLocaleString("uk-UA", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+      timestamp: Date.now(),
+      items: AppState.cart.map(c => ({
+        id: c.id,
+        name: c.name,
+        selectedSize: c.selectedSize || null,
+        price: c.price,
+        quantity: c.quantity,
+        image: c.image || "assets/original_logo_sq.png"
+      })),
+      subtotal: subtotal,
+      deliveryFee: deliveryFee,
+      discountAmount: discountAmount,
+      bonusesUsed: bonusesUsed,
+      bonusesEarned: earnedBonus,
+      total: finalTotal,
+      district: districtName,
+      addressStreet: addressStreet,
+      address: fullDetailedAddress,
+      entrance: entrance,
+      floor: floor,
+      apt: apt,
+      phone: phone,
+      deliveryTime: deliveryTime,
+      paymentMethod: paymentMethod,
+      status: "Готується 👨‍🍳"
+    };
+
+    CabinetState.orders.unshift(orderRecord);
+    if (typeof addGlobalOrder === "function") {
+      addGlobalOrder(orderRecord);
+    }
+    if (typeof broadcastEvent === "function") {
+      broadcastEvent({
+        type: "NEW_ORDER",
+        order: orderRecord
+      });
+    }
+
+    // Списання бонусів та нарахування нового кешбеку
+    CabinetState.user.bonuses = Math.max(0, currentAvailableBonuses - bonusesUsed) + earnedBonus;
+
+    // Оновлення та збереження актуальних даних клієнта в локальній базі даних
+    if (customerName && customerName !== "Гість") {
+      CabinetState.user.name = customerName;
+    }
+    if (phone && phone !== "Не вказано") {
+      CabinetState.user.phone = phone;
+    }
+    if (!isPickup && addressStreet && addressStreet !== "Вказано при підтвердженні") {
+      CabinetState.user.address = addressStreet;
+      if (entrance) CabinetState.user.entrance = entrance;
+      if (floor) CabinetState.user.floor = floor;
+      if (apt) CabinetState.user.apt = apt;
+    }
+
+    saveCabinetState();
+    updateCabinetUI();
+
+    // Зберігаємо оновлені бонуси та дані клієнта в центральну хмарну БД
+    if (phone && phone !== "Не вказано" && typeof AmbarCloudSync !== "undefined") {
+      AmbarCloudSync.saveUser({
+        phone: phone,
+        name: customerName,
+        bonuses: CabinetState.user.bonuses || 0,
+        address: CabinetState.user.address,
+        entrance: CabinetState.user.entrance,
+        floor: CabinetState.user.floor,
+        apt: CabinetState.user.apt
+      });
+    }
+  }
+
+  document.getElementById("success-order-id").textContent = orderNum;
+  const successNameEl = document.getElementById("success-name");
+  if (successNameEl) successNameEl.textContent = customerName;
+  document.getElementById("success-address").textContent = isPickup 
+    ? "🏪 Самовивіз: м. Запоріжжя, вул. Демо-Гриль, 00 (кафе «Амбар»)"
+    : `${districtName}, ${fullDetailedAddress}`;
+  document.getElementById("success-phone").textContent = phone;
+  document.getElementById("success-time").textContent = deliveryTime;
+  document.getElementById("success-payment").textContent = paymentMethod;
+
+  // Відображення деталей бонусів в модалці успіху
+  const successBonusRow = document.getElementById("success-bonuses-row");
+  const successBonusText = document.getElementById("success-bonuses-text");
+  if (successBonusRow && successBonusText) {
+    if (bonusesUsed > 0 || earnedBonus > 0) {
+      successBonusRow.classList.remove("hidden");
+      successBonusRow.classList.add("flex");
+      const parts = [];
+      if (bonusesUsed > 0) parts.push(`Списано: -${bonusesUsed} ₴`);
+      if (earnedBonus > 0) parts.push(`Нараховано кешбек: +${earnedBonus} ₴`);
+      successBonusText.textContent = parts.join(" • ");
+    } else {
+      successBonusRow.classList.add("hidden");
+      successBonusRow.classList.remove("flex");
+    }
+  }
+
+  AppState.bonusesToUse = 0;
+  AppState.cart = [];
+  saveState();
+  updateCartUI();
+  closeCartDrawer();
+
+  const modal = document.getElementById("order-success-modal");
+  if (modal) modal.classList.remove("hidden");
 }
 
 function closeOrderSuccessModal() {
@@ -1545,15 +1963,54 @@ function closeOrderSuccessModal() {
 
 // 10. БРОНЮВАННЯ СТОЛИКА В КАФЕ
 function openTableBookingModal() {
-  const dialog = document.getElementById("table-booking-modal");
-  if (dialog && !dialog.open) {
-    ambarDemo.configureSchedule("booking");
-    dialog.showModal();
+  const modal = document.getElementById("table-booking-modal");
+  const backdrop = document.getElementById("table-booking-backdrop");
+
+  const dateInput = document.getElementById("booking-date");
+  if (dateInput && !dateInput.value) {
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.value = today;
+    dateInput.min = today;
+  }
+
+  // Автоматичне підставлення даних із збереженого профілю клієнта
+  if (typeof CabinetState !== "undefined" && CabinetState.user) {
+    const nameInput = document.getElementById("booking-name");
+    const nameBadge = document.getElementById("booking-name-from-profile");
+    if (nameInput) {
+      if (CabinetState.user.name && CabinetState.user.name.trim()) {
+        nameInput.value = CabinetState.user.name.trim();
+        if (nameBadge) nameBadge.classList.remove("hidden");
+      } else {
+        if (nameBadge) nameBadge.classList.add("hidden");
+      }
+    }
+
+    const phoneInput = document.getElementById("booking-phone");
+    const phoneBadge = document.getElementById("booking-phone-from-profile");
+    if (phoneInput) {
+      if (CabinetState.user.phone && CabinetState.user.phone.trim()) {
+        phoneInput.value = CabinetState.user.phone.trim();
+        if (phoneBadge) phoneBadge.classList.remove("hidden");
+      } else {
+        if (phoneBadge) phoneBadge.classList.add("hidden");
+      }
+    }
+  }
+
+  if (modal && backdrop) {
+    backdrop.classList.remove("hidden");
+    modal.classList.remove("hidden");
   }
 }
 
 function closeTableBookingModal() {
-  document.getElementById("table-booking-modal")?.close();
+  const modal = document.getElementById("table-booking-modal");
+  const backdrop = document.getElementById("table-booking-backdrop");
+  if (modal && backdrop) {
+    backdrop.classList.add("hidden");
+    modal.classList.add("hidden");
+  }
 }
 
 function setBookingDateQuick(daysOffset) {
@@ -1569,8 +2026,84 @@ function setBookingTimeQuick(timeStr) {
   if (timeSelect) timeSelect.value = timeStr;
 }
 
-function submitTableBooking(e) {
-  ambarDemo.submitBooking(e);
+function submitTableBooking(event) {
+  event.preventDefault();
+  const name = document.getElementById("booking-name")?.value.trim() || "Гість";
+  const phone = document.getElementById("booking-phone")?.value.trim() || "";
+  const guests = document.getElementById("booking-guests")?.value || "2 персони";
+  const rawDate = document.getElementById("booking-date")?.value || "";
+  let displayDate = rawDate;
+  if (rawDate) {
+    const parts = rawDate.split("-");
+    if (parts.length === 3) displayDate = `${parts[2]}.${parts[1]}.${parts[0]}`;
+  }
+  const time = document.getElementById("booking-time")?.value || "19:00";
+  const hall = document.getElementById("booking-hall")?.value || "Основний лофт-зал";
+
+  closeTableBookingModal();
+
+  // Запис бронювання в Особистий кабінет клієнта
+  if (typeof CabinetState !== "undefined") {
+    const bookingRecord = {
+      id: "BK-" + Math.floor(100000 + Math.random() * 900000),
+      name: name,
+      phone: phone,
+      date: displayDate,
+      time: time,
+      guests: guests,
+      hall: hall,
+      createdAt: new Date().toLocaleDateString("uk-UA"),
+      status: "Підтверджено ✅"
+    };
+    CabinetState.bookings.unshift(bookingRecord);
+    if (typeof addGlobalBooking === "function") {
+      addGlobalBooking(bookingRecord);
+    }
+    if (typeof broadcastEvent === "function") {
+      broadcastEvent({
+        type: "NEW_BOOKING",
+        booking: bookingRecord
+      });
+    }
+
+    // Якщо в профілі ще не збережено ім'я чи номер, зберігаємо їх автоматично
+    if (CabinetState.user) {
+      let updated = false;
+      if (!CabinetState.user.name && name && name !== "Гість") {
+        CabinetState.user.name = name;
+        updated = true;
+      }
+      if (!CabinetState.user.phone && phone) {
+        CabinetState.user.phone = phone;
+        updated = true;
+      }
+      if (updated) {
+        saveCabinetState();
+        updateCabinetUI();
+      }
+    } else {
+      saveCabinetState();
+      updateCabinetUI();
+    }
+  }
+
+  // Безпечний рендеринг у модальне вікно (XSS-захищений)
+  const confirmModal = document.getElementById("booking-confirm-modal");
+  if (confirmModal) {
+    const safeGuests = escapeHtml(guests);
+    const safeName = escapeHtml(name);
+    const safePhone = escapeHtml(phone);
+    const safeDate = escapeHtml(displayDate);
+    const safeTime = escapeHtml(time);
+    const safeHall = escapeHtml(hall);
+
+    document.getElementById("booking-conf-summary").innerHTML = `
+      Стіл на <b>${safeGuests}</b> заброньовано на ім'я <b>${safeName}</b> ${safePhone ? `(${safePhone})` : ""}.<br/>
+      Дата та час: <b>${safeDate}, ${safeTime}</b> (${safeHall}).<br/>
+      Адреса: <b>м. Запоріжжя, вул. Демо-Гриль, 00 (кафе «Амбар»)</b>. Чекаємо на вас!
+    `;
+    confirmModal.classList.remove("hidden");
+  }
 }
 
 function closeBookingConfirmModal() {
@@ -2734,8 +3267,6 @@ const recentLocalOrderUpdates = new Map();
 const recentLocalBookingUpdates = new Map();
 
 async function syncOrdersAndBookingsWithCloud(isUserAction = false) {
-  const admin = document.getElementById("admin-dashboard-modal");
-  if (!admin || admin.classList.contains("hidden") || sessionStorage.getItem("ambar_admin_logged") !== "true") return;
   try {
     const serverOrders = await AmbarCloudSync.fetchOrders();
     const serverBookings = await AmbarCloudSync.fetchBookings();
@@ -3050,13 +3581,10 @@ function openAdminDashboard() {
     backdrop.classList.remove("hidden");
     modal.classList.remove("hidden");
     startAdminTicker();
-    startCloudSyncLoop();
   }
 }
 
 function closeAdminDashboard() {
-  clearInterval(cloudSyncInterval);
-  cloudSyncInterval = null;
   const modal = document.getElementById("admin-dashboard-modal");
   const backdrop = document.getElementById("admin-dashboard-backdrop");
   if (adminLiveTicker) {
@@ -4397,12 +4925,19 @@ document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.scrollTop = 0;
   document.body.scrollTop = 0;
 
+  // Автоматичне очищення застарілих тестових ключів v1 та v2 на всіх браузерах
+  ["ambar_all_orders_v1", "ambar_all_orders_v2", "ambar_all_bookings_v1", "ambar_all_bookings_v2", "ambar_cabinet_v1", "ambar_cabinet_v2", "ambar_orders", "ambar_bookings", "ambar_cabinet_state"].forEach(k => {
+    try { localStorage.removeItem(k); } catch(e) {}
+  });
+
   loadSavedState();
-  ambarDemo.initialise();
+  loadCabinetState();
+  updateCabinetUI();
   updateFavoritesUI();
   renderMenuGrid();
   updateCartUI();
   checkAdminHash();
+  startCloudSyncLoop();
 
   // Слухачі валідації в реальному часі для полів замовлення
   const nameInput = document.getElementById("order-name");
@@ -4469,163 +5004,3 @@ window.addEventListener("load", () => {
     document.body.scrollTop = 0;
   }, 20);
 });
-
-
-/* Portfolio-only ordering and booking: no network, no identifiers, no customer data. */
-const ambarDemo = (() => {
-  const el = (id) => document.getElementById(id);
-  const hours = { open: 600, close: 1320 };
-  const promos = Object.freeze({ AMBAR10: 10, GRILL20: 20 });
-  const clock = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  const dayLabel = new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", day: "numeric", month: "long", year: "numeric" });
-  const minutesToTime = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-
-  function kyivClock(now = new Date()) {
-    const p = Object.fromEntries(clock.formatToParts(now).map((e) => [e.type, e.value]));
-    return { day: p.year + "-" + p.month + "-" + p.day, minutes: Number(p.hour) * 60 + Number(p.minute) };
-  }
-  function addDay(day, offset) {
-    const d = new Date(day + "T12:00:00Z");
-    d.setUTCDate(d.getUTCDate() + offset);
-    return d.toISOString().slice(0, 10);
-  }
-  function slots(day, lead = 0, now = new Date()) {
-    const kyiv = kyivClock(now);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < kyiv.day || day > addDay(kyiv.day, 30)) return [];
-    const parsed = new Date(day + "T12:00:00Z");
-    if (isNaN(parsed) || parsed.toISOString().slice(0,10) !== day) return [];
-    const after = day === kyiv.day ? kyiv.minutes + lead : -1;
-    const out = [];
-    for (let m = hours.open; m < hours.close; m += 30) {
-      if (m > after) out.push(minutesToTime(m));
-    }
-    return out;
-  }
-  function configureSchedule(prefix, initialise = false) {
-    const date = el("demo-" + prefix + "-date");
-    const time = el("demo-" + prefix + "-time");
-    if (!date || !time) return;
-    const now = new Date();
-    const kyiv = kyivClock(now);
-    const lead = prefix === "booking" ? 0 : (orderType() === "pickup" ? 30 : 45);
-    date.min = kyiv.day;
-    date.max = addDay(kyiv.day, 30);
-    if (initialise || !date.value || date.value < date.min) {
-      date.value = slots(kyiv.day, lead, now).length ? kyiv.day : addDay(kyiv.day, 1);
-    }
-    const keep = time.value;
-    const choices = slots(date.value, lead, now);
-    time.replaceChildren();
-    if (!choices.length) time.add(new Option("Немає часу — оберіть іншу дату", ""));
-    for (const value of choices) time.add(new Option(value, value));
-    if (choices.includes(keep)) time.value = keep;
-    time.setCustomValidity(choices.length ? "" : "На цю дату немає доступного часу. Оберіть іншу дату.");
-  }
-  function orderType() {
-    return document.querySelector('[name="demo-order-type"]:checked')?.value || "delivery";
-  }
-  function totals(cart, mode, district, promo) {
-    const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const zone = mode === "delivery" && Object.hasOwn(AppState.districts, district) ? AppState.districts[district] : null;
-    const fee = mode === "pickup" ? 0 : zone ? (subtotal >= zone.minFree ? 0 : zone.fee) : null;
-    const discount = Math.round(subtotal * (Object.hasOwn(promos, promo) ? promos[promo] : 0) / 100);
-    return { subtotal, fee, discount, total: fee === null ? null : subtotal - discount + fee, zone };
-  }
-  function updateOrder() {
-    const mode = orderType();
-    const district = el("demo-district");
-    if (!district) return;
-    const cost = totals(AppState.cart, mode, district.value, el("demo-promo").value);
-    el("demo-zone-block").hidden = mode === "pickup";
-    el("demo-pickup-info").hidden = mode !== "pickup";
-    district.required = mode === "delivery";
-    district.setCustomValidity(mode === "delivery" && district.value === "outside" ? "Ця адреса поза зоною доставки. Оберіть іншу адресу або самовивіз." : "");
-    el("demo-zone-help").textContent = district.value === "outside" ? "До цієї зони не доставляємо. Можна обрати самовивіз." :
-      cost.zone ? "Безкоштовна доставка від " + cost.zone.minFree + " ₴." : "До вибору адреси вартість доставки не розраховується.";
-    el("demo-order-subtotal").textContent = cost.subtotal + " ₴";
-    el("demo-order-fee").textContent = cost.fee === null ? "Не розраховано" : cost.fee === 0 ? "Безкоштовно" : cost.fee + " ₴";
-    el("demo-order-discount").textContent = cost.discount ? "−" + cost.discount + " ₴" : "0 ₴";
-    el("demo-order-total").textContent = cost.total === null ? "Не розраховано" : cost.total + " ₴";
-  }
-  function receipt(title, summary, rows, source) {
-    const dialog = el("demo-result");
-    el("demo-result-title").textContent = title;
-    el("demo-result-text").textContent = summary;
-    let details = el("demo-result-details");
-    details.replaceChildren();
-    for (const [key, value] of rows) {
-      const row = document.createElement("div"), term = document.createElement("dt"), content = document.createElement("dd");
-      term.textContent = key;
-      content.textContent = value;
-      row.append(term, content);
-      details.append(row);
-    }
-    source.close();
-    dialog.showModal();
-    el("demo-result-title").focus();
-  }
-  function submitOrder(e) {
-    e.preventDefault();
-    const district = el("demo-district"), mode = orderType();
-    const cost = totals(AppState.cart, mode, district.value, el("demo-promo").value);
-    if (!AppState.cart.length) return;
-    updateOrder();
-    if (cost.total === null || !e.currentTarget.reportValidity()) return;
-    const day = el("demo-order-date").value, time = el("demo-order-time").value;
-    const lead = mode === "pickup" ? 30 : 45;
-    if (!slots(day, lead).includes(time)) {
-      el("demo-order-error").textContent = "Цей час уже недоступний. Оберіть інший.";
-      return;
-    }
-    const itemCount = AppState.cart.reduce((n, item) => n + item.quantity, 0);
-    receipt("Демо-замовлення завершено", "Імітація заявки в очікуванні підтвердження. Реального замовлення не створено, оплату не списано.", [
-      ["Отримання", mode === "pickup" ? "Самовивіз" : district.selectedOptions[0].textContent],
-      ["Коли", dayLabel.format(new Date(day + "T12:00:00Z")) + ", " + time],
-      ["Страви", String(itemCount)], ["Спосіб оплати", el("demo-payment").value], ["Демо-сума", cost.total + " ₴"]
-    ], el("cart-drawer"));
-    // The basket contains only menu item selections, never contact or order details.
-    AppState.cart = [];
-    saveState();
-    updateCartUI();
-    e.currentTarget.reset();
-    configureSchedule("order", true);
-  }
-  function submitBooking(e) {
-    e.preventDefault();
-    const day = el("demo-booking-date").value, time = el("demo-booking-time").value;
-    if (!slots(day).includes(time)) {
-      el("demo-booking-error").textContent = "Цей час уже недоступний. Оберіть інший.";
-      configureSchedule("booking");
-      return;
-    }
-    const wishes = [...document.querySelectorAll('[name="demo-wishes"]:checked')].map((x) => x.value).join(", ");
-    receipt("Демо-бронювання завершено", "Імітація запиту на столик. Зазвичай потрібне підтвердження адміністратора. Реальний столик не заброньовано.", [
-      ["Коли", dayLabel.format(new Date(day + "T12:00:00Z")) + ", " + time],
-      ["Гості", el("demo-guests").value], ["Зал", el("demo-hall").value],
-      ["Побажання", wishes || "Без побажань"]
-    ], el("table-booking-modal"));
-    e.currentTarget.reset();
-    configureSchedule("booking", true);
-  }
-  function initialise() {
-    for (const prefix of ["order", "booking"]) {
-      const form = el("demo-" + prefix + "-form");
-      configureSchedule(prefix, true);
-      form?.addEventListener("change", (e) => {
-        el("demo-" + prefix + "-error").textContent = "";
-        if (e.target.type === "date" || e.target.name === "demo-order-type") configureSchedule(prefix);
-        if (prefix === "order") updateOrder();
-      });
-    }
-    for (const id of ["cart-drawer", "table-booking-modal", "demo-result"]) {
-      const dialog = el(id);
-      dialog?.addEventListener("click", (event) => {
-        if (event.target !== dialog) return;
-        const rect = dialog.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
-      });
-    }
-    updateOrder();
-  }
-  return { initialise, configureSchedule, updateOrder, submitOrder, submitBooking, slots, totals, kyivClock };
-})();
