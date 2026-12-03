@@ -4,5 +4,12 @@
   "type": "module",
   "dependencies": {
     "@netlify/blobs": "^8.0.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
+  },
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.cjs -i ambar_redesign/tailwind.input.css -o ambar_redesign/tailwind.bundle.css",
+    "test": "node --test demo.test.mjs"
   }
 }
