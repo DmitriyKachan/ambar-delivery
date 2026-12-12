@@ -472,19 +472,29 @@ header.glass-header,#menu-categories-nav{background:#131211f5}
 }
 .glass-header .cart-badge-count{position:absolute;top:-6px;right:-5px;min-width:20px;width:auto;padding-inline:4px}
 
-@keyframes intro-rise{
- from{opacity:0;translate:0 var(--rise,12px)}
- to{opacity:1;translate:0 0}
+
+/* Entrance only on mount. Scrolling never changes content opacity. */
+@keyframes page-in{
+ from{opacity:0;transform:translate3d(0,16px,0)}
+ to{opacity:1;transform:none}
 }
-@keyframes intro-photo{from{opacity:0;scale:1.025}to{opacity:1;scale:1}}
+@keyframes hero-in{
+ from{opacity:0;transform:translate3d(0,var(--distance,12px),0)}
+ to{opacity:1;transform:none}
+}
+
+@keyframes checkout-in{
+ from{opacity:0;transform:translate3d(0,24px,0) scale(.99)}
+ to{opacity:1;transform:none}
+}
 @media(prefers-reduced-motion:no-preference){
- .fire-photos{animation:intro-photo .55s ease-out backwards}
- .fire-copy>*,.special-switch,.in-basket .return-row,.in-basket .basket-intro>*,.in-basket .chosen,.in-basket #drawer-checkout-section:not(.hidden),.in-basket #drawer-empty-cart:not(.hidden){
-   animation:intro-rise .4s cubic-bezier(.22,1,.36,1) backwards
- }
- .fire-copy .kicker,.basket-intro .kicker{animation-delay:50ms}
- .fire-copy h1,#basket-title{--rise:16px;animation-delay:100ms}
- #special-detail,.basket-intro p:last-child,.in-basket .chosen{animation-delay:150ms}
- #special-link,.in-basket #drawer-checkout-section:not(.hidden){animation-delay:200ms}
- .special-switch{animation-delay:250ms}
+ #catalog{animation:page-in .35s cubic-bezier(.22,1,.36,1) backwards}
+ .fire-copy h1{--distance:16px;animation:hero-in .4s ease-out .1s backwards}
+ #special-detail{animation:hero-in .4s ease-out .15s backwards}
+ #special-link{animation:hero-in .4s ease-out .2s backwards}
+ .in-basket #cart-drawer{animation:checkout-in .35s cubic-bezier(.22,1,.36,1) backwards}
+}
+@media(hover:none){
+ .food-card:hover,.btn-amber:hover,.special-switch button:hover{transform:none}
+ .food-card:hover .food-image-wrapper img{transform:none}
 }
