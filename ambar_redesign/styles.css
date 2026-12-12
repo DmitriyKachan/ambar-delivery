@@ -436,3 +436,38 @@ header.glass-header,#menu-categories-nav{background:#131211f5}
  .fire h1{font-size:5.8vw}
  .special-switch{bottom:16px;right:16px}
 }
+
+/* Menu controls and feedback */
+.food-card .btn-amber[hidden]{display:none}
+.food-card .with-sizes{flex-wrap:wrap}
+.dish-quantity{display:flex;align-items:center;justify-content:space-between;padding:4px 6px;gap:3px;background:#ffb338;color:#17110a;border-radius:13px;box-shadow:0 4px 12px #ffad3533;min-height:44px}
+.dish-quantity[data-variant]:not([data-variant=""]){margin-left:auto}
+.dish-quantity:not([data-variant=""]):before{content:attr(data-variant);font-size:12px;font-weight:700;padding:0 6px}
+.dish-quantity button{display:grid;place-items:center;width:36px;height:36px;font-size:19px;font-weight:600;border-radius:10px;background:#0001;touch-action:manipulation}
+.dish-quantity button:hover{background:#0002}
+#catalog .dish-quantity span{display:inline-block;text-align:center;min-width:23px;font-size:13px;font-weight:900}
+.food-card .btn-amber[data-plus] .material-symbols-outlined{font-size:18px;transform:none;transition:transform .2s}
+#app-toast.added-dish{top:auto;left:auto;right:24px;bottom:calc(24px + env(safe-area-inset-bottom));transform:none;max-width:calc(100vw - 32px);background:#0b0b0e;color:white;border:1px solid #ffffff18;padding:13px 16px;border-radius:16px;gap:10px;box-shadow:0 10px 25px #0003}
+#app-toast.added-dish .material-symbols-outlined{color:#34d399;font-size:20px}
+@media(max-width:1040px){
+ body:not(.in-basket) #app-toast.added-dish{bottom:calc(104px + env(safe-area-inset-bottom));right:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(#catalog,.glass-header,#cart-drawer,#floating-cart-bar,#dish-configurator-modal) button:not(:disabled){
+   --ease:var(--spring-tap,cubic-bezier(.2,1.45,.4,1));--press:.95;--over:1.04;
+   transition:transform .5s var(--ease),background-color .2s,color .2s,border-color .2s,box-shadow .2s;
+   touch-action:manipulation
+ }
+ #catalog .food-card button.btn-amber:not(:disabled){--press:.93;--over:1.05;--ease:var(--spring-add,cubic-bezier(.2,1.35,.4,1))}
+ #catalog .dish-quantity button:not(:disabled),#dish-configurator-modal button[onclick^="changeModalQty"]:not(:disabled){--press:.82;--over:1.18;--ease:var(--spring-step,ease-out)}
+ #cart-drawer button[onclick^="changeCartItemQty"]:not(:disabled){--press:.8;--over:1.2;--ease:var(--spring-step,ease-out)}
+ .glass-header button[aria-label="Відкрити кошик"]:not(:disabled){--press:.96;--over:1.03;--lift:-1px}
+ #catalog #special-link{--lift:-2px}
+ #cart-drawer .return-row button:not(:disabled){--over:1.03;--dx:-3px}
+ @media(hover:hover){
+   :is(#catalog,.glass-header,#cart-drawer,#floating-cart-bar,#dish-configurator-modal) button:not(:disabled):hover{transform:translate(var(--dx,0),var(--lift,0)) scale(var(--over))}
+   #catalog .food-card button[data-plus]:hover .material-symbols-outlined{transform:rotate(90deg) scale(1.25)}
+ }
+ :is(#catalog,.glass-header,#cart-drawer,#floating-cart-bar,#dish-configurator-modal) button:not(:disabled):is(:active,.tap-down){transform:scale(var(--press))!important}
+}
+.glass-header .cart-badge-count{position:absolute;top:-6px;right:-5px;min-width:20px;width:auto;padding-inline:4px}

@@ -73,15 +73,88 @@ const cardObserver=new IntersectionObserver(entries=>{
   }
 },{rootMargin:'0px 0px 45px'});
 let lastCount;
+// Animate only the counts that actually changed. Keep the quantity buttons mounted.
+function popCount(node){
+  if(reducedMotion.matches || !node) return;
+  node.getAnimations().filter(a=>a.id==='quantity-pop').forEach(a=>a.cancel());
+  node.animate([{transform:'scale(.7)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],
+    {id:'quantity-pop',duration:350,easing:'cubic-bezier(.34,1.56,.64,1)'});
+}
 function updateBasketLabels(count,total){
-  document.getElementById('basket-count').textContent=count;
+  const number=document.getElementById('basket-count');
+  number.textContent=count;
   document.getElementById('basket-subtotal').textContent=total+' ₴';
-  if(lastCount!==undefined && count>lastCount && !reducedMotion.matches){
-    document.querySelectorAll('.cart-badge-count,#floating-cart-total,#basket-count').forEach(el=>
-      el.animate([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],{duration:320}));
+  if(lastCount!==undefined && count!==lastCount && count){
+    document.querySelectorAll('.cart-badge-count,#basket-count,#floating-cart-count').forEach(popCount);
   }
   lastCount=count;
+  syncMenuQuantities();
 }
+function quantityControl(key){
+  const row=document.createElement('div');
+  row.className='dish-quantity';
+  row.dataset.variant=key;
+  row.innerHTML='<button type="button" aria-label="Зменшити кількість">−</button><span aria-live="polite"></span><button type="button" aria-label="Збільшити кількість">+</button>';
+  return row;
+}
+function syncMenuQuantities(){
+  const editing=typeof editingOrderId!=='undefined' && editingOrderId;
+  const groups=new Map();
+  if(!editing) for(const line of AppState.cart){
+    const id=String(line.id);
+    if(!groups.has(id)) groups.set(id,new Map());
+    const variants=groups.get(id), size=line.size||'';
+    if(!variants.has(size)) variants.set(size,[]);
+    variants.get(size).push(line);
+  }
+  for(const card of document.querySelectorAll('#food-grid-container .food-card')){
+    const add=card.querySelector('.btn-amber');
+    if(!add) continue;
+    const id=add.getAttribute('onclick')?.match(/\('([^']+)'\)/)?.[1];
+    if(!id) continue;
+    const variants=groups.get(id);
+    const pizza=add.getAttribute('onclick').startsWith('openDishConfigurator');
+    if(!pizza && !add.dataset.plus){
+      add.dataset.plus='true';
+      add.firstElementChild.textContent='add';
+    }
+    const bar=add.parentElement;
+    const focused=bar.contains(document.activeElement);
+    for(const row of bar.querySelectorAll('.dish-quantity')){
+      if(!variants?.has(row.dataset.variant)) row.remove();
+    }
+    add.hidden=!!variants&&!pizza;
+    bar.classList.toggle('with-sizes',!!variants&&pizza);
+    if(!variants){
+      if(focused && !bar.contains(document.activeElement)) add.focus({preventScroll:true});
+      continue;
+    }
+    for(const [size,lines] of variants){
+      let row=Array.from(bar.querySelectorAll('.dish-quantity')).find(r=>r.dataset.variant===size);
+      const created=!row;
+      if(created){
+        row=quantityControl(size);
+        bar.append(row);
+        if(size) row.setAttribute('aria-label',size);
+      }
+      const value=row.querySelector('span');
+      const count=String(lines.reduce((sum,line)=>sum+line.quantity,0));
+      if(value.textContent!==count){
+        value.textContent=count;
+        if(!created||focused||lastAddedCard===card) popCount(value);
+      }
+      row.firstElementChild.onclick=()=>changeCartItemQty(lines[lines.length-1].cartId,-1);
+      row.lastElementChild.onclick=()=>changeCartItemQty(lines[lines.length-1].cartId,1);
+      if(created && focused && !pizza) row.lastElementChild.focus({preventScroll:true});
+    }
+  }
+}
+let lastAddedCard=null;
+document.addEventListener('click',event=>{
+  const btn=event.target.closest('.food-card .btn-amber');
+  if(btn) lastAddedCard=btn.closest('.food-card');
+},true);
+
 function scrollToMenu(categoryKey) {
   if (categoryKey) {
     setCategory(categoryKey);
@@ -155,6 +228,7 @@ renderMenuGrid=function(){
   const oldTitles=new Set(Array.from(grid.querySelectorAll('h3'),h=>h.textContent));
   cardObserver.disconnect();
   renderOriginalMenu();
+  syncMenuQuantities();
   for(const card of grid.querySelectorAll('.food-card')){
     if(!oldTitles.has(card.querySelector('h3')?.textContent)) cardObserver.observe(card);
   }
@@ -173,3 +247,33 @@ function browseCategory(key){
   else requestAnimationFrame(browse);
   closeCartDrawer();
 }
+
+// Sample a unit-mass damped spring at 10 ms intervals for compositor transitions.
+function buttonSpring(stiffness,damping){
+  const a=damping/2, w=Math.sqrt(stiffness-a*a), values=[];
+  for(let frame=0;frame<50;frame++){
+    const t=frame/100;
+    values.push((1-Math.exp(-a*t)*(Math.cos(w*t)+a/w*Math.sin(w*t))).toFixed(4));
+  }
+  return 'linear('+values.join(',')+',1)';
+}
+if(CSS.supports('transition-timing-function','linear(0,1)')){
+  for(const [name,k,d] of [['tap',400,20],['add',400,22],['step',500,25]]){
+    document.documentElement.style.setProperty('--spring-'+name,buttonSpring(k,d));
+  }
+}
+const originalNotification=showToast;
+showToast=function(message){
+  document.getElementById('app-toast').classList.toggle('added-dish',message.includes('додано до кошика'));
+  originalNotification(message);
+};
+
+// Keep very short taps visible without delaying the action.
+const tapTimers=new WeakMap();
+document.addEventListener('pointerdown',event=>{
+  const button=event.target.closest('button:not(:disabled)');
+  if(!button || event.button!==0 || reducedMotion.matches) return;
+  clearTimeout(tapTimers.get(button));
+  button.classList.add('tap-down');
+  tapTimers.set(button,setTimeout(()=>button.classList.remove('tap-down'),95));
+},{passive:true});
