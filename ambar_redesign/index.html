@@ -49,7 +49,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=20261212-mobile" />
+  <link rel="stylesheet" href="styles.css?v=fire-1" />
 </head>
 
 <body class="bg-[#121214] text-white antialiased min-h-screen flex flex-col selection:bg-[#f59e0b] selection:text-black">
@@ -62,7 +62,7 @@
       
       <!-- 1. Логотип бренду (Колонка 1: ліворуч) -->
       <div class="flex items-center justify-start shrink-0 z-10">
-        <a href="#" onclick="setCategory('all'); return false;" class="flex items-center gap-2.5 sm:gap-3 group shrink-0 transition-transform duration-300 hover:scale-105 origin-left cursor-pointer">
+        <a href="#" onclick="if (document.body.classList.contains('in-basket')) closeCartDrawer(); else scrollToMenu('all'); return false;" class="flex items-center gap-2.5 sm:gap-3 group shrink-0 transition-transform duration-300 hover:scale-105 origin-left cursor-pointer">
           <img 
             src="assets/original_logo.png" 
             alt="АМБАР — Кафе та Доставка їжі" 
@@ -209,147 +209,109 @@
   <!-- ========================================================================= -->
   <!-- 2. ОСНОВНИЙ ВМІСТ                                                         -->
   <!-- ========================================================================= -->
-  <main class="flex-1 max-w-container-max mx-auto px-4 sm:px-8 pt-24 pb-32 w-full space-y-10">
+  <main id="catalog" class="flex-1 max-w-container-max mx-auto px-4 sm:px-8 pt-24 pb-32 w-full space-y-10">
 
-    <!-- Бейдж статусу доставки -->
-    <section class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#18181c] border border-white/10 text-xs shadow-md">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span class="text-gray-300 font-medium">Швидка доставка по Запоріжжю:</span>
-        <span class="font-bold text-[#f59e0b]">35–45 хвилин</span>
-        <span class="text-gray-600">•</span>
-        <span class="text-emerald-400 font-bold">Безкоштовно від 400 ₴</span>
+    <section class="fire" aria-label="Спеціальні пропозиції">
+      <div class="fire-photos" aria-hidden="true">
+        <img class="current" src="assets/banner_grill_steaks.jpg" fetchpriority="high" alt="">
+        <img src="assets/banner_artisan_pizza.jpg" alt="">
+        <img src="assets/banner_wings_burgers.jpg" alt="">
       </div>
-
+      <div class="fire-copy" aria-live="polite">
+        <p class="kicker"><i></i> <span id="special-label">Мангал на вугіллі</span></p>
+        <h1>Вогонь.<br><em>М’ясо.</em> Смак.</h1>
+        <p id="special-detail">−20% на замовлення з кодом <strong>GRILL20</strong></p>
+        <button class="btn-amber" id="special-link"><span>Обрати гриль</span><span class="material-symbols-outlined">arrow_forward</span></button>
+      </div>
+      <div class="special-switch" aria-label="Вибрати пропозицію">
+        <button aria-pressed="true"><img alt="" src="assets/banner_grill_steaks.jpg">Гриль</button>
+        <button aria-pressed="false"><img alt="" src="assets/banner_artisan_pizza.jpg">Піца</button>
+        <button aria-pressed="false"><img alt="" src="assets/banner_wings_burgers.jpg">Бургери</button>
+      </div>
+    </section>
+    <div class="service-row">
+      <div><span class="material-symbols-outlined">schedule</span>35–45 хв <i></i> <span class="material-symbols-outlined">delivery_dining</span>Безкоштовно від 400 ₴*</div>
+      <small>*Поріг залежить від району</small>
       <!-- Мобільний рядок пошуку -->
       <div class="w-full sm:w-80 lg:hidden relative amber-glow rounded-full shrink-0">
         <input 
           id="mobile-search-input"
           type="text" 
-          placeholder="Пошук у меню (шашлик, піца...)" 
+          placeholder="Пошук страв" 
           oninput="handleSearch(this.value)"
           class="w-full pl-9 pr-4 py-2 rounded-full bg-[#18181c] border border-white/10 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-[#f59e0b]"
         />
         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-base">search</span>
       </div>
-    </section>
-
-    <!-- ПРОМО-БАНЕРИ (ОРИГІНАЛЬНІ ФОТОГРАФІЇ РЕСТОРАНУ АМБАР) -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
-      
-      <!-- Головний банер: Мангал тиждень -->
-      <div class="md:col-span-2 rounded-3xl overflow-hidden relative group cursor-pointer border border-white/10 min-h-[260px] sm:min-h-[340px] p-6 sm:p-8 flex flex-col justify-end shadow-2xl" onclick="scrollToMenu('mangal')">
-        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style="background-image: url('assets/banner_grill_steaks.jpg');"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#121214] via-[#121214]/65 to-transparent"></div>
-        
-        <div class="relative z-10">
-          <span class="inline-block px-3 py-1 rounded-full bg-accent-fiery text-white font-heading text-[11px] font-extrabold uppercase tracking-wider mb-3 shadow-lg">СПРАВЖНІЙ МАНГАЛ НА ВУГІЛЛІ</span>
-          <h2 class="font-heading text-2xl sm:text-4xl font-extrabold text-white leading-tight">Шашлик, Стейки & Гриль</h2>
-          <p class="text-[#f59e0b] font-heading text-xl sm:text-2xl font-bold mt-1">Знижка -20% за промокодом GRILL20</p>
-          <div class="mt-4 flex items-center gap-3">
-            <button type="button" onclick="event.stopPropagation(); scrollToMenu('mangal')" class="px-6 py-2.5 btn-amber text-xs font-bold uppercase tracking-wider active:scale-95 transition-all shadow-lg cursor-pointer">Переглянути меню</button>
-            <span class="text-xs text-gray-300 font-medium">Свинячий ошийок, реберця, люля-кебаб</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Бокові банери: Піца 1+1 та Крильця / Бургери -->
-      <div class="flex flex-col gap-5">
-        
-        <!-- Піца 1+1 -->
-        <div class="flex-1 rounded-3xl overflow-hidden relative group cursor-pointer border border-white/10 p-6 flex flex-col justify-end min-h-[155px]" onclick="scrollToMenu('pizza')">
-          <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style="background-image: url('assets/banner_artisan_pizza.jpg');"></div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/20"></div>
-          <div class="relative z-10">
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-[#f59e0b] border border-amber-500/35 text-[10px] font-extrabold tracking-wider uppercase mb-1 shadow">🍕 Вівторок & Четвер</span>
-            <h3 class="font-heading text-xl font-bold text-white drop-shadow-md">Неаполітанська піца</h3>
-            <p class="text-xs text-gray-300 drop-shadow">Класичні та авторські рецепти на живому вогні</p>
-          </div>
-        </div>
-
-        <!-- Крильця & Бургери -->
-        <div class="flex-1 rounded-3xl overflow-hidden relative group cursor-pointer border border-white/10 p-6 flex flex-col justify-end min-h-[155px]" onclick="scrollToMenu('burgers')">
-          <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style="background-image: url('assets/banner_wings_burgers.jpg');"></div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/20"></div>
-          <div class="relative z-10">
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-[#f59e0b] border border-amber-500/35 text-[10px] font-extrabold tracking-wider uppercase mb-1 shadow">🔥 Фірмові хіти кафе</span>
-            <h3 class="font-heading text-xl font-bold text-white drop-shadow-md">Крильця на углях & Бургери</h3>
-            <p class="text-xs text-gray-300 drop-shadow">Соковита яловичина, пікантні соуси та свіжа булочка</p>
-          </div>
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- ======================================================================= -->
+    </div>
+    <!-- Меню -->
     <!-- 3. ЗАЛИПАЮЧЕ МЕНЮ КАТЕГОРІЙ (ВСІ КАТЕГОРІЇ АМБАР + УЛЮБЛЕНЕ)              -->
     <!-- ======================================================================= -->
     <nav id="menu-categories-nav" class="sticky top-20 z-40 bg-[#121214]/95 backdrop-blur-xl py-3 border-b border-white/10 -mx-4 sm:-mx-8 px-4 sm:px-8">
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
         
-        <button data-cat="all" onclick="setCategory('all')" class="category-pill active shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="all" onclick="scrollToMenu('all')" class="category-pill active shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">restaurant_menu</span>
           <span>Всі страви</span>
         </button>
 
-        <button data-cat="favorites" onclick="setCategory('favorites')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-[#f59e0b]/40 text-white hover:text-[#f59e0b]">
+        <button data-cat="favorites" onclick="scrollToMenu('favorites')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-[#f59e0b]/40 text-white hover:text-[#f59e0b]">
           <span class="material-symbols-outlined text-base text-[#f59e0b]" style="font-variation-settings: 'FILL' 1;">favorite</span>
           <span>Улюблені страви</span>
           <span id="fav-tab-badge" class="hidden text-[10px] bg-[#f59e0b] text-black px-1.5 py-0.2 rounded-full font-bold">0</span>
         </button>
 
-        <button data-cat="mangal" onclick="setCategory('mangal')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="mangal" onclick="scrollToMenu('mangal')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">outdoor_grill</span>
           <span>Мангал & Гриль</span>
         </button>
 
-        <button data-cat="pizza" onclick="setCategory('pizza')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="pizza" onclick="scrollToMenu('pizza')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">local_pizza</span>
           <span>Піца</span>
         </button>
 
-        <button data-cat="sushi" onclick="setCategory('sushi')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="sushi" onclick="scrollToMenu('sushi')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">set_meal</span>
           <span>Суші</span>
         </button>
 
-        <button data-cat="setu" onclick="setCategory('setu')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="setu" onclick="scrollToMenu('setu')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">bento</span>
           <span>Сети</span>
         </button>
 
-        <button data-cat="burgers" onclick="setCategory('burgers')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="burgers" onclick="scrollToMenu('burgers')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">lunch_dining</span>
           <span>Бургери</span>
         </button>
 
-        <button data-cat="wok" onclick="setCategory('wok')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="wok" onclick="scrollToMenu('wok')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">ramen_dining</span>
           <span>WOK & Паста</span>
         </button>
 
-        <button data-cat="supov" onclick="setCategory('supov')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="supov" onclick="scrollToMenu('supov')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">soup_kitchen</span>
           <span>Супи</span>
         </button>
 
-        <button data-cat="salaty" onclick="setCategory('salaty')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="salaty" onclick="scrollToMenu('salaty')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">eco</span>
           <span>Салати</span>
         </button>
 
-        <button data-cat="zakuski" onclick="setCategory('zakuski')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="zakuski" onclick="scrollToMenu('zakuski')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">tapas</span>
           <span>Закуски</span>
         </button>
 
-        <button data-cat="deserty" onclick="setCategory('deserty')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="deserty" onclick="scrollToMenu('deserty')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">icecream</span>
           <span>Десерти</span>
         </button>
 
-        <button data-cat="napitki" onclick="setCategory('napitki')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="napitki" onclick="scrollToMenu('napitki')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">local_bar</span>
           <span>Напої</span>
         </button>
@@ -364,7 +326,7 @@
       <div class="flex items-center justify-between mb-6">
         <div>
           <h2 class="font-heading text-2xl sm:text-3xl font-bold text-white flex items-center gap-2">
-            <span>Каталог страв</span>
+            <span>Меню</span>
           </h2>
           <p id="catalog-items-count" class="text-xs text-gray-400 mt-1">Знайдено: 351 страва</p>
         </div>
@@ -449,24 +411,15 @@
   <!-- ========================================================================= -->
   <!-- 7. ПАНЕЛЬ ОФОРМЛЕННЯ ЗАМОВЛЕННЯ (CHECKOUT DRAWER)                         -->
   <!-- ========================================================================= -->
-  <div id="cart-drawer-backdrop" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 transition-opacity duration-300 opacity-0" onclick="closeCartDrawer()"></div>
-
-  <aside id="cart-drawer" class="hidden fixed top-0 right-0 bottom-0 w-full sm:w-[480px] z-50 bg-[#121214] border-l border-white/10 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-out">
-    
-    <!-- Шапка кошика -->
-    <div class="h-20 px-6 border-b border-white/10 flex items-center justify-between bg-[#18181c]">
-      <div class="flex items-center gap-2">
-        <span class="material-symbols-outlined text-[#f59e0b] text-2xl">shopping_cart</span>
-        <h3 class="font-heading text-lg font-bold text-white">Кошик замовлення</h3>
-      </div>
-      <button onclick="closeCartDrawer()" class="w-9 h-9 rounded-full bg-[#24242c] text-gray-300 hover:text-white flex items-center justify-center transition-colors">
-        <span class="material-symbols-outlined text-lg">close</span>
-      </button>
+  <main id="cart-drawer" class="hidden" aria-labelledby="basket-title">
+    <div class="return-row"><button onclick="closeCartDrawer()"><span class="material-symbols-outlined">arrow_back</span>Повернутися до меню</button><span>АМБАР &nbsp; / &nbsp; Кошик</span></div>
+    <div class="basket-intro">
+      <p class="kicker">Крок 2 з 2</p>
+      <h1 id="basket-title" tabindex="-1">Кошик та оформлення</h1>
+      <p>Перевірте страви та оберіть доставку або самовивіз.</p>
     </div>
-
-    <!-- Вміст кошика -->
-    <div class="flex-1 overflow-y-auto p-6 space-y-6 no-scrollbar">
-      
+    <div class="basket-layout">
+      <div class="basket-left">
       <!-- Пустий кошик -->
       <div id="drawer-empty-cart" class="py-20 text-center text-gray-400 space-y-3">
         <span class="material-symbols-outlined text-6xl text-gray-600">remove_shopping_cart</span>
@@ -475,11 +428,17 @@
         <button onclick="closeCartDrawer()" class="px-6 py-2.5 btn-amber text-xs font-bold uppercase mt-2">До каталогу</button>
       </div>
 
-      <!-- Список обраних страв -->
+      <div class="chosen">
+        <div class="chosen-title"><h2>Обрані страви <span id="basket-count"></span></h2>
+          <button onclick="clearBasket()" id="clear-basket"><span class="material-symbols-outlined">delete</span>Очистити</button>
+        </div>
       <div id="drawer-cart-items" class="space-y-3">
         <!-- Генерується через app.js -->
       </div>
 
+        <div class="basket-sum"><span>Вартість страв</span><strong id="basket-subtotal"></strong></div>
+        <button class="btn-amber jump" onclick="document.getElementById('drawer-checkout-section').scrollIntoView()">До оформлення <span class="material-symbols-outlined">arrow_downward</span></button>
+      </div>
       <!-- Блок пропозицій: Страви та Напої до замовлення -->
       <div id="drawer-cart-recommendations" class="hidden space-y-4 pt-3 pb-1 border-t border-white/10">
         
@@ -488,7 +447,7 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[#f59e0b] text-base">restaurant</span>
-              <span class="font-heading text-xs font-bold text-white uppercase tracking-wider">Чудово смакує разом:</span>
+              <span class="font-heading text-xs font-bold text-white uppercase tracking-wider">До ваших страв</span>
             </div>
             <span class="text-[10px] text-gray-300 font-medium bg-white/5 px-2 py-0.5 rounded-full border border-white/10">🍽️ Страви</span>
           </div>
@@ -503,7 +462,7 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[#f59e0b] text-base">local_drink</span>
-              <span class="font-heading text-xs font-bold text-white uppercase tracking-wider">Охолоджені напої:</span>
+              <span class="font-heading text-xs font-bold text-white uppercase tracking-wider">Напої</span>
             </div>
             <span class="text-[10px] text-[#f59e0b] font-medium bg-[#f59e0b]/10 px-2 py-0.5 rounded-full border border-[#f59e0b]/20">🥤 Напої</span>
           </div>
@@ -515,10 +474,11 @@
 
       </div>
 
+      </div>
       <!-- Секція чекауту -->
       <div id="drawer-checkout-section" class="hidden space-y-6 pt-2">
         
-        <!-- 1. Спосіб отримання, адреса та контакти -->
+        <h2>Оформлення замовлення</h2>
         <div class="p-4 rounded-2xl bg-[#18181c] border border-white/5 space-y-3">
           <div class="flex items-center justify-between">
             <label class="text-xs font-heading font-bold text-gray-300 uppercase tracking-wider block">1. Спосіб отримання та контакти</label>
@@ -534,7 +494,7 @@
               class="py-2 rounded-lg bg-[#f59e0b] text-black transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm font-bold"
             >
               <span class="material-symbols-outlined text-base">moped</span>
-              <span>Доставка кур'єром</span>
+              <span>Доставка</span>
             </button>
             <button 
               type="button" 
@@ -859,7 +819,7 @@
           </div>
           <div class="pt-3 border-t border-white/10 flex justify-between items-baseline">
             <span class="font-heading text-base font-bold text-white">Разом до сплати:</span>
-            <span id="summary-total" class="font-heading text-2xl font-extrabold text-[#f59e0b]">0 ₴</span>
+            <span aria-live="polite" id="summary-total" class="font-heading text-2xl font-extrabold text-[#f59e0b]">0 ₴</span>
           </div>
         </div>
 
@@ -876,7 +836,7 @@
 
     </div>
 
-  </aside>
+  </main>
 
   <!-- ========================================================================= -->
   <!-- 8. МОДАЛЬНЕ ВІКНО КОНФІГУРАТОРА СТРАВИ (DISH CONFIGURATOR)                -->
@@ -1372,7 +1332,7 @@
           <input 
             id="admin-login-username" 
             type="text" 
-            placeholder="admin" 
+            placeholder="Введіть логін" 
             class="w-full px-3.5 py-2.5 rounded-xl bg-[#22222a] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" 
             required 
           />
@@ -1395,7 +1355,6 @@
           Увійти в панель
         </button>
 
-        <p class="text-[10px] text-gray-500 text-center">За замовчуванням: admin / ambar2026</p>
       </form>
 
     </div>
@@ -1693,7 +1652,7 @@
       
       <!-- Колонка 1: Бренд -->
       <div class="space-y-3">
-        <a href="#" onclick="setCategory('all'); return false;" class="inline-block">
+        <a href="#" onclick="if (document.body.classList.contains('in-basket')) closeCartDrawer(); else scrollToMenu('all'); return false;" class="inline-block">
           <img 
             src="assets/original_logo.png" 
             alt="АМБАР" 
@@ -1708,12 +1667,12 @@
       <div class="space-y-2">
         <h4 class="font-heading font-bold text-white uppercase tracking-wider text-xs">Категорії меню</h4>
         <ul class="space-y-1.5">
-          <li><a href="#" onclick="setCategory('mangal'); return false;" class="hover:text-[#f59e0b]">Шашлик та мангал гриль</a></li>
-          <li><a href="#" onclick="setCategory('pizza'); return false;" class="hover:text-[#f59e0b]">Піца з дров'яної печі</a></li>
-          <li><a href="#" onclick="setCategory('sushi'); return false;" class="hover:text-[#f59e0b]">Суші та роли</a></li>
-          <li><a href="#" onclick="setCategory('setu'); return false;" class="hover:text-[#f59e0b]">Великі сети суші</a></li>
-          <li><a href="#" onclick="setCategory('burgers'); return false;" class="hover:text-[#f59e0b]">Бургери Black Angus</a></li>
-          <li><a href="#" onclick="setCategory('wok'); return false;" class="hover:text-[#f59e0b]">Локшина WOK та паста</a></li>
+          <li><a href="#" onclick="browseCategory('mangal'); return false;" class="hover:text-[#f59e0b]">Шашлик та мангал гриль</a></li>
+          <li><a href="#" onclick="browseCategory('pizza'); return false;" class="hover:text-[#f59e0b]">Піца з дров'яної печі</a></li>
+          <li><a href="#" onclick="browseCategory('sushi'); return false;" class="hover:text-[#f59e0b]">Суші та роли</a></li>
+          <li><a href="#" onclick="browseCategory('setu'); return false;" class="hover:text-[#f59e0b]">Великі сети суші</a></li>
+          <li><a href="#" onclick="browseCategory('burgers'); return false;" class="hover:text-[#f59e0b]">Бургери Black Angus</a></li>
+          <li><a href="#" onclick="browseCategory('wok'); return false;" class="hover:text-[#f59e0b]">Локшина WOK та паста</a></li>
         </ul>
       </div>
 
@@ -1764,7 +1723,7 @@
   <!-- ========================================================================= -->
   <!-- 12. СПОВІЩЕННЯ (TOAST)                                                    -->
   <!-- ========================================================================= -->
-  <div id="app-toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 flex items-center gap-2 px-5 py-3 rounded-full bg-[#1e1e24] text-white border border-[#f59e0b] shadow-2xl text-xs font-bold">
+  <div role="status" id="app-toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 flex items-center gap-2 px-5 py-3 rounded-full bg-[#1e1e24] text-white border border-[#f59e0b] shadow-2xl text-xs font-bold">
     <span class="material-symbols-outlined text-base text-[#f59e0b]">check_circle</span>
     <span id="toast-msg">Страва додана</span>
   </div>
@@ -1775,5 +1734,6 @@
   <script src="menu_data.js?v=20260904_final"></script>
   <!-- Основна логіка додатку -->
   <script src="app.js?v=demo-contacts-1"></script>
+  <script src="grill-ui.js?v=1"></script>
 </body>
 </html>
