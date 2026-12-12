@@ -359,7 +359,7 @@ header.glass-header,#menu-categories-nav{background:#131211f5}
 @keyframes enterFire{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes sheen{from{transform:translateX(-180%) skewX(-20deg)}to{transform:translateX(490%) skewX(-20deg)}}
 @media(prefers-reduced-motion:no-preference){
- .fire-copy,.special-switch,#cart-drawer:not(.hidden),#floating-cart-bar:not(.hidden){animation:enterFire .48s ease-out backwards}
+ #floating-cart-bar:not(.hidden){animation:enterFire .48s ease-out backwards}
  .fire .btn-amber{position:relative;overflow:hidden}
  .fire .btn-amber:after{content:"";position:absolute;width:32%;left:0;inset-block:0;background:linear-gradient(90deg,transparent,#fff7,transparent);animation:sheen 1.35s .6s both}
  .fire .btn-amber:hover:after{animation:sheen .85s both}
@@ -471,3 +471,20 @@ header.glass-header,#menu-categories-nav{background:#131211f5}
  :is(#catalog,.glass-header,#cart-drawer,#floating-cart-bar,#dish-configurator-modal) button:not(:disabled):is(:active,.tap-down){transform:scale(var(--press))!important}
 }
 .glass-header .cart-badge-count{position:absolute;top:-6px;right:-5px;min-width:20px;width:auto;padding-inline:4px}
+
+@keyframes intro-rise{
+ from{opacity:0;translate:0 var(--rise,12px)}
+ to{opacity:1;translate:0 0}
+}
+@keyframes intro-photo{from{opacity:0;scale:1.025}to{opacity:1;scale:1}}
+@media(prefers-reduced-motion:no-preference){
+ .fire-photos{animation:intro-photo .55s ease-out backwards}
+ .fire-copy>*,.special-switch,.in-basket .return-row,.in-basket .basket-intro>*,.in-basket .chosen,.in-basket #drawer-checkout-section:not(.hidden),.in-basket #drawer-empty-cart:not(.hidden){
+   animation:intro-rise .4s cubic-bezier(.22,1,.36,1) backwards
+ }
+ .fire-copy .kicker,.basket-intro .kicker{animation-delay:50ms}
+ .fire-copy h1,#basket-title{--rise:16px;animation-delay:100ms}
+ #special-detail,.basket-intro p:last-child,.in-basket .chosen{animation-delay:150ms}
+ #special-link,.in-basket #drawer-checkout-section:not(.hidden){animation-delay:200ms}
+ .special-switch{animation-delay:250ms}
+}

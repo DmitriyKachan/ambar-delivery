@@ -62,16 +62,42 @@ function clearBasket(){
   saveState();
   updateCartUI();
 }
-const cardObserver=new IntersectionObserver(entries=>{
-  let delay=0;
-  for(const entry of entries){
-    if(!entry.isIntersecting) continue;
-    cardObserver.unobserve(entry.target);
-    if(!reducedMotion.matches) entry.target.animate(
-      [{opacity:.2,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],
-      {duration:390,delay:Math.min(delay++*48,150),fill:'backwards',easing:'cubic-bezier(.2,.75,.25,1)'});
-  }
-},{rootMargin:'0px 0px 45px'});
+// Reveal once on entry. Content stays visible if animations are unavailable.
+function observeEntrances(motion, describe){
+  const active=new Set();
+  motion.addEventListener('change',()=>{
+    if(motion.matches) for(const animation of active) animation.cancel();
+  });
+  const observer=new IntersectionObserver(entries=>{
+    let step=0;
+    for(const entry of entries){
+      if(!entry.isIntersecting) continue;
+      const el=entry.target;
+      observer.unobserve(el);
+      if(motion.matches || entry.boundingClientRect.bottom<=0) continue;
+      const [distance,delay,duration]=describe(el,step++);
+      const animation=el.animate([
+        {opacity:0,translate:'0 '+distance+'px'},
+        {opacity:1,translate:'0 0'}
+      ],{id:'appear',duration,delay,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
+      active.add(animation);
+      animation.oncancel=animation.onfinish=()=>active.delete(animation);
+    }
+  },{rootMargin:'0px 0px 22px 0px'});
+  return observer;
+}
+
+const cardObserver=observeEntrances(reducedMotion,(card,index)=>{
+  seenDishes.add(card.querySelector('.btn-amber')?.getAttribute('onclick'));
+  return [15,Math.min(index,3)*60,360];
+});
+const sectionObserver=observeEntrances(reducedMotion,(el,index)=>{
+  if(el.matches('h2,h3')) return [16,0,400];
+  if(el.matches('.service-row>*')) return [12,Math.min(index+1,3)*50,400];
+  return [15,Math.min(index,2)*65,370];
+});
+document.querySelectorAll('.service-row>*,#menu-categories-nav+section h2,#catalog>section:last-child h3,#catalog>section:last-child .grid>div,footer>div:first-child>div,#drawer-cart-recommendations').forEach(el=>sectionObserver.observe(el));
+const seenDishes=new Set();
 let lastCount;
 // Animate only the counts that actually changed. Keep the quantity buttons mounted.
 function popCount(node){
@@ -225,12 +251,12 @@ updateCartUI=function(){
 const renderOriginalMenu=renderMenuGrid;
 renderMenuGrid=function(){
   const grid=document.getElementById('food-grid-container');
-  const oldTitles=new Set(Array.from(grid.querySelectorAll('h3'),h=>h.textContent));
   cardObserver.disconnect();
   renderOriginalMenu();
   syncMenuQuantities();
   for(const card of grid.querySelectorAll('.food-card')){
-    if(!oldTitles.has(card.querySelector('h3')?.textContent)) cardObserver.observe(card);
+    const key=card.querySelector('.btn-amber')?.getAttribute('onclick');
+    if(!seenDishes.has(key)) cardObserver.observe(card);
   }
 };
 document.addEventListener('keydown',event=>{
