@@ -3,7 +3,7 @@
    Visual Movement: Modern Dark Gourmet & Craft Grill
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
 
 :root {
   --bg-base: #121214;
@@ -459,8 +459,8 @@ header.glass-header,#menu-categories-nav{background:#131211f5}
    touch-action:manipulation
  }
  #catalog .food-card button.btn-amber:not(:disabled){--press:.93;--over:1.05;--ease:var(--spring-add,cubic-bezier(.2,1.35,.4,1))}
- #catalog .dish-quantity button:not(:disabled),#dish-configurator-modal button[onclick^="changeModalQty"]:not(:disabled){--press:.82;--over:1.18;--ease:var(--spring-step,ease-out)}
- #cart-drawer button[onclick^="changeCartItemQty"]:not(:disabled){--press:.8;--over:1.2;--ease:var(--spring-step,ease-out)}
+ #catalog .dish-quantity button:not(:disabled),#dish-configurator-modal button[data-click^="changeModalQty"]:not(:disabled){--press:.82;--over:1.18;--ease:var(--spring-step,ease-out)}
+ #cart-drawer button[data-click^="changeCartItemQty"]:not(:disabled){--press:.8;--over:1.2;--ease:var(--spring-step,ease-out)}
  .glass-header button[aria-label="Відкрити кошик"]:not(:disabled){--press:.96;--over:1.03;--lift:-1px}
  #catalog #special-link{--lift:-2px}
  #cart-drawer .return-row button:not(:disabled){--over:1.03;--dx:-3px}
@@ -498,3 +498,13 @@ header.glass-header,#menu-categories-nav{background:#131211f5}
  .food-card:hover,.btn-amber:hover,.special-switch button:hover{transform:none}
  .food-card:hover .food-image-wrapper img{transform:none}
 }
+
+/* Keep the demo summary and booking form usable on shorter screens. */
+#table-booking-modal, #order-success-modal > div, #booking-confirm-modal > div {
+  max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.material-symbols-outlined[data-filled="1"] { font-variation-settings:'FILL' 1; }
+.material-symbols-outlined[data-filled="0"] { font-variation-settings:'FILL' 0; }
+[data-portfolio-disclaimer] { color:#a1a1aa; font-size:.875rem; }

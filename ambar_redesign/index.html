@@ -7,8 +7,7 @@
   <meta name="description" content="Повне оновлене меню кафе «Амбар» у Запоріжжі: 351 страва. Справжній мангал на вугіллі, соковиті бургери Black Angus, неаполітанська піца та свіжі суші." />
   
   <!-- Політика безпеки та захисту даних -->
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="no-referrer" />
 
   <!-- Фавіконки ресторану «Амбар» для вкладки браузера -->
   <link rel="icon" type="image/png" href="assets/original_logo_sq.png" />
@@ -23,33 +22,9 @@
   <!-- Іконки Material Symbols -->
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            "primary-amber": "#f59e0b",
-            "accent-fiery": "#e11d48",
-            "surface-base": "#121214",
-            "surface-card": "#18181c",
-            "surface-elevated": "#222228"
-          },
-          fontFamily: {
-            "sans": ["Inter", "sans-serif"],
-            "heading": ["Montserrat", "sans-serif"]
-          },
-          maxWidth: {
-            "container-max": "1280px"
-          }
-        }
-      }
-    };
-  </script>
 
-  <link rel="stylesheet" href="styles.css?v=fire-1" />
+  <link rel="stylesheet" href="theme.css?v=demo-2" />
+  <link rel="stylesheet" href="styles.css?v=demo-2" />
 </head>
 
 <body class="bg-[#121214] text-white antialiased min-h-screen flex flex-col selection:bg-[#f59e0b] selection:text-black">
@@ -62,7 +37,7 @@
       
       <!-- 1. Логотип бренду (Колонка 1: ліворуч) -->
       <div class="flex items-center justify-start shrink-0 z-10">
-        <a href="#" onclick="if (document.body.classList.contains('in-basket')) closeCartDrawer(); else scrollToMenu('all'); return false;" class="flex items-center gap-2.5 sm:gap-3 group shrink-0 transition-transform duration-300 hover:scale-105 origin-left cursor-pointer">
+        <a href="#" data-click="showMenu" class="flex items-center gap-2.5 sm:gap-3 group shrink-0 transition-transform duration-300 hover:scale-105 origin-left cursor-pointer">
           <img 
             src="assets/original_logo.png" 
             alt="АМБАР — Кафе та Доставка їжі" 
@@ -134,9 +109,9 @@
           type="text" 
           placeholder="Пошук піци, суші, шашлику, стейків..." 
           class="flex-1 bg-transparent text-xs sm:text-sm text-white focus:outline-none placeholder-gray-400"
-          oninput="handleSearch(this.value)"
+          data-input="handleSearch"
         />
-        <button onclick="clearAndCloseHeaderSearch()" class="w-7 h-7 rounded-full bg-[#24242c] hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-colors shrink-0" title="Закрити пошук (Esc)">
+        <button data-click="clearAndCloseHeaderSearch" class="w-7 h-7 rounded-full bg-[#24242c] hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-colors shrink-0" title="Закрити пошук (Esc)">
           <span class="material-symbols-outlined text-base">close</span>
         </button>
       </div>
@@ -147,7 +122,7 @@
         <!-- Кнопка пошуку (іконка) -->
         <button 
           id="header-search-btn"
-          onclick="openHeaderSearch()" 
+          data-click="openHeaderSearch" 
           class="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/10 hover:border-[#f59e0b] bg-[#1e1e24] text-gray-200 hover:text-[#f59e0b] transition-all active:scale-95 shadow-sm cursor-pointer"
           title="Пошук страв"
           aria-label="Пошук страв"
@@ -158,19 +133,19 @@
         <!-- Кнопка Улюблені страви (інтуїтивна іконка з бейджем) -->
         <button 
           id="header-fav-btn"
-          onclick="toggleFavoritesView()" 
+          data-click="toggleFavoritesView" 
           class="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/10 hover:border-[#f59e0b] bg-[#1e1e24] text-[#f59e0b] hover:text-[#fbbf24] transition-all active:scale-95 shadow-sm cursor-pointer"
           title="Улюблені страви"
           aria-label="Улюблені страви"
         >
-          <span class="material-symbols-outlined text-base sm:text-lg text-[#f59e0b]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+          <span class="material-symbols-outlined text-base sm:text-lg text-[#f59e0b]" data-filled="1">favorite</span>
           <span id="fav-badge-count" class="hidden absolute -top-1 -right-1 bg-[#f59e0b] text-black text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center border-2 border-[#121216]">0</span>
         </button>
 
         <!-- Кнопка Особистий кабінет (інтуїтивна іконка з індикатором) -->
         <button 
           id="header-cabinet-btn"
-          onclick="openCabinetModal()" 
+          data-click="openCabinetModal" 
           class="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/10 hover:border-[#f59e0b] bg-[#1e1e24] text-gray-200 hover:text-white transition-all active:scale-95 shadow-sm cursor-pointer"
           title="Особистий кабінет"
           aria-label="Особистий кабінет"
@@ -182,7 +157,7 @@
 
         <!-- Замовити стіл (адаптивна кнопка, доступна від планшета sm, на мобільних доступна в кабінеті) -->
         <button 
-          onclick="openTableBookingModal()" 
+          data-click="openTableBookingModal" 
           class="hidden sm:flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full border border-[#f59e0b]/60 hover:border-[#f59e0b] text-[#f59e0b] hover:bg-[#f59e0b] hover:text-black font-heading text-xs font-bold transition-all active:scale-95 shadow-sm whitespace-nowrap cursor-pointer"
           title="Забронювати стіл"
         >
@@ -192,7 +167,7 @@
 
         <!-- Кнопка кошика -->
         <button 
-          onclick="openCartDrawer()" 
+          data-click="openCartDrawer" 
           class="relative flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-full btn-amber text-xs font-bold shadow-lg whitespace-nowrap cursor-pointer"
           aria-label="Відкрити кошик"
         >
@@ -238,7 +213,7 @@
           id="mobile-search-input"
           type="text" 
           placeholder="Пошук страв" 
-          oninput="handleSearch(this.value)"
+          data-input="handleSearch"
           class="w-full pl-9 pr-4 py-2 rounded-full bg-[#18181c] border border-white/10 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-[#f59e0b]"
         />
         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-base">search</span>
@@ -250,68 +225,68 @@
     <nav id="menu-categories-nav" class="sticky top-20 z-40 bg-[#121214]/95 backdrop-blur-xl py-3 border-b border-white/10 -mx-4 sm:-mx-8 px-4 sm:px-8">
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
         
-        <button data-cat="all" onclick="scrollToMenu('all')" class="category-pill active shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="all" data-click="scrollToMenu_all" class="category-pill active shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">restaurant_menu</span>
           <span>Всі страви</span>
         </button>
 
-        <button data-cat="favorites" onclick="scrollToMenu('favorites')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-[#f59e0b]/40 text-white hover:text-[#f59e0b]">
-          <span class="material-symbols-outlined text-base text-[#f59e0b]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+        <button data-cat="favorites" data-click="scrollToMenu_favorites" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-[#f59e0b]/40 text-white hover:text-[#f59e0b]">
+          <span class="material-symbols-outlined text-base text-[#f59e0b]" data-filled="1">favorite</span>
           <span>Улюблені страви</span>
           <span id="fav-tab-badge" class="hidden text-[10px] bg-[#f59e0b] text-black px-1.5 py-0.2 rounded-full font-bold">0</span>
         </button>
 
-        <button data-cat="mangal" onclick="scrollToMenu('mangal')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="mangal" data-click="scrollToMenu_mangal" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">outdoor_grill</span>
           <span>Мангал & Гриль</span>
         </button>
 
-        <button data-cat="pizza" onclick="scrollToMenu('pizza')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="pizza" data-click="scrollToMenu_pizza" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">local_pizza</span>
           <span>Піца</span>
         </button>
 
-        <button data-cat="sushi" onclick="scrollToMenu('sushi')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="sushi" data-click="scrollToMenu_sushi" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">set_meal</span>
           <span>Суші</span>
         </button>
 
-        <button data-cat="setu" onclick="scrollToMenu('setu')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="setu" data-click="scrollToMenu_setu" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">bento</span>
           <span>Сети</span>
         </button>
 
-        <button data-cat="burgers" onclick="scrollToMenu('burgers')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="burgers" data-click="scrollToMenu_burgers" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">lunch_dining</span>
           <span>Бургери</span>
         </button>
 
-        <button data-cat="wok" onclick="scrollToMenu('wok')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="wok" data-click="scrollToMenu_wok" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">ramen_dining</span>
           <span>WOK & Паста</span>
         </button>
 
-        <button data-cat="supov" onclick="scrollToMenu('supov')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="supov" data-click="scrollToMenu_supov" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">soup_kitchen</span>
           <span>Супи</span>
         </button>
 
-        <button data-cat="salaty" onclick="scrollToMenu('salaty')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="salaty" data-click="scrollToMenu_salaty" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">eco</span>
           <span>Салати</span>
         </button>
 
-        <button data-cat="zakuski" onclick="scrollToMenu('zakuski')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="zakuski" data-click="scrollToMenu_zakuski" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">tapas</span>
           <span>Закуски</span>
         </button>
 
-        <button data-cat="deserty" onclick="scrollToMenu('deserty')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="deserty" data-click="scrollToMenu_deserty" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">icecream</span>
           <span>Десерти</span>
         </button>
 
-        <button data-cat="napitki" onclick="scrollToMenu('napitki')" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <button data-cat="napitki" data-click="scrollToMenu_napitki" class="category-pill shrink-0 px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">local_bar</span>
           <span>Напої</span>
         </button>
@@ -338,7 +313,7 @@
 
       <!-- Кнопка Показати ще -->
       <div id="load-more-container" class="pt-10 flex justify-center">
-        <button onclick="loadMoreItems()" class="px-8 py-3.5 rounded-full bg-[#18181c] border border-white/10 hover:border-[#f59e0b] text-white hover:text-[#f59e0b] font-heading text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg active:scale-95">
+        <button data-click="loadMoreItems" class="px-8 py-3.5 rounded-full bg-[#18181c] border border-white/10 hover:border-[#f59e0b] text-white hover:text-[#f59e0b] font-heading text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg active:scale-95">
           <span class="material-symbols-outlined text-lg">expand_more</span>
           <span id="load-more-btn-text">Показати ще страви</span>
         </button>
@@ -401,7 +376,7 @@
           <span id="floating-cart-total" class="text-sm font-extrabold text-[#f59e0b]">265 ₴</span>
         </div>
       </div>
-      <button onclick="openCartDrawer()" class="px-6 py-2.5 btn-amber text-xs font-bold uppercase tracking-wider flex items-center gap-1">
+      <button data-click="openCartDrawer" class="px-6 py-2.5 btn-amber text-xs font-bold uppercase tracking-wider flex items-center gap-1">
         <span>Оформити</span>
         <span class="material-symbols-outlined text-sm">arrow_forward</span>
       </button>
@@ -412,7 +387,7 @@
   <!-- 7. ПАНЕЛЬ ОФОРМЛЕННЯ ЗАМОВЛЕННЯ (CHECKOUT DRAWER)                         -->
   <!-- ========================================================================= -->
   <main id="cart-drawer" class="hidden" aria-labelledby="basket-title">
-    <div class="return-row"><button onclick="closeCartDrawer()"><span class="material-symbols-outlined">arrow_back</span>Повернутися до меню</button><span>АМБАР &nbsp; / &nbsp; Кошик</span></div>
+    <div class="return-row"><button data-click="closeCartDrawer"><span class="material-symbols-outlined">arrow_back</span>Повернутися до меню</button><span>АМБАР &nbsp; / &nbsp; Кошик</span></div>
     <div class="basket-intro">
       <p class="kicker">Крок 2 з 2</p>
       <h1 id="basket-title" tabindex="-1">Кошик та оформлення</h1>
@@ -425,19 +400,19 @@
         <span class="material-symbols-outlined text-6xl text-gray-600">remove_shopping_cart</span>
         <h4 class="font-heading text-lg text-white font-bold">Ваш кошик порожній</h4>
         <p class="text-xs max-w-xs mx-auto">Оберіть соковитий шашлик, піцу або суші у нашому меню, щоб розпочати замовлення.</p>
-        <button onclick="closeCartDrawer()" class="px-6 py-2.5 btn-amber text-xs font-bold uppercase mt-2">До каталогу</button>
+        <button data-click="closeCartDrawer" class="px-6 py-2.5 btn-amber text-xs font-bold uppercase mt-2">До каталогу</button>
       </div>
 
       <div class="chosen">
         <div class="chosen-title"><h2>Обрані страви <span id="basket-count"></span></h2>
-          <button onclick="clearBasket()" id="clear-basket"><span class="material-symbols-outlined">delete</span>Очистити</button>
+          <button data-click="clearBasket" id="clear-basket"><span class="material-symbols-outlined">delete</span>Очистити</button>
         </div>
       <div id="drawer-cart-items" class="space-y-3">
         <!-- Генерується через app.js -->
       </div>
 
         <div class="basket-sum"><span>Вартість страв</span><strong id="basket-subtotal"></strong></div>
-        <button class="btn-amber jump" onclick="document.getElementById('drawer-checkout-section').scrollIntoView()">До оформлення <span class="material-symbols-outlined">arrow_downward</span></button>
+        <button class="btn-amber jump" data-click="goToCheckout">До оформлення <span class="material-symbols-outlined">arrow_downward</span></button>
       </div>
       <!-- Блок пропозицій: Страви та Напої до замовлення -->
       <div id="drawer-cart-recommendations" class="hidden space-y-4 pt-3 pb-1 border-t border-white/10">
@@ -490,7 +465,7 @@
             <button 
               type="button" 
               id="btn-order-type-delivery"
-              onclick="setOrderType('delivery')"
+              data-click="setOrderType_delivery"
               class="py-2 rounded-lg bg-[#f59e0b] text-black transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm font-bold"
             >
               <span class="material-symbols-outlined text-base">moped</span>
@@ -499,15 +474,15 @@
             <button 
               type="button" 
               id="btn-order-type-pickup"
-              onclick="setOrderType('pickup')"
+              data-click="setOrderType_pickup"
               class="py-2 rounded-lg text-gray-400 hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer font-bold"
             >
               <span class="material-symbols-outlined text-base">storefront</span>
-              <span>Самовивіз (-0 ₴)</span>
+              <span>Самовивіз (безкоштовно)</span>
             </button>
           </div>
 
-          <!-- Дані клієнта: Ім'я та Номер телефону (Обов'язкові поля) -->
+<p class="text-xs font-medium text-amber-300 leading-relaxed">Демоверсія. Контакти вигадані. Дані не надсилаються, оплата не проводиться.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">
             <div>
               <div class="flex items-center justify-between h-5 mb-1.5 gap-2">
@@ -516,14 +491,12 @@
                 </label>
                 <span id="order-name-from-profile" class="hidden text-[10px] text-[#f59e0b] font-medium flex items-center gap-0.5 whitespace-nowrap shrink-0" title="Дані підставлено з вашого профілю">
                   <span class="material-symbols-outlined text-xs">account_circle</span>
-                  <span>З профілю</span>
+                  <span>Демо</span>
                 </span>
               </div>
-              <input 
+              <input readonly autocomplete="off" value="Гість" 
                 id="order-name" 
-                type="text" 
-                required
-                placeholder="Введіть ваше ім'я"
+                type="text"
                 class="w-full h-10 px-3.5 rounded-xl bg-[#22222a] border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b] transition-colors"
               />
               <p id="order-name-error" class="text-rose-400 text-[10px] mt-1 font-medium hidden flex items-center gap-1">
@@ -538,14 +511,12 @@
                 </label>
                 <span id="order-phone-from-profile" class="hidden text-[10px] text-[#f59e0b] font-medium flex items-center gap-0.5 whitespace-nowrap shrink-0" title="Номер підставлено з вашого профілю">
                   <span class="material-symbols-outlined text-xs">verified</span>
-                  <span>З профілю</span>
+                  <span>Демо</span>
                 </span>
               </div>
-              <input 
+              <input readonly autocomplete="off" value="+380 (00) 000 00 11" 
                 id="order-phone" 
-                type="tel" 
-                required
-                placeholder="+38 (0__) ___-__-__"
+                type="tel"
                 class="w-full h-10 px-3.5 rounded-xl bg-[#22222a] border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b] transition-colors"
               />
               <p id="order-phone-error" class="text-rose-400 text-[10px] mt-1 font-medium hidden flex items-center gap-1">
@@ -578,13 +549,9 @@
             <div>
               <label class="text-[11px] text-gray-400 block mb-1">Вулиця та номер будинку</label>
               <div class="relative">
-                <input 
+                <input readonly autocomplete="off" value="вул. Демо-Гриль, 00" 
                   id="order-address" 
-                  type="text" 
-                  autocomplete="off"
-                  oninput="handleAddressInput(this.value)"
-                  onfocus="handleAddressFocus()"
-                  placeholder="наприклад: Демо-Вулиця, 00"
+                  type="text"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#22222a] border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]"
                 />
 
@@ -597,28 +564,25 @@
               <div class="grid grid-cols-3 gap-2 mt-2.5">
                 <div>
                   <label class="text-[10px] text-gray-400 block mb-1">Під'їзд</label>
-                  <input 
+                  <input readonly autocomplete="off" value="1" 
                     id="order-entrance" 
                     type="text" 
-                    placeholder="1" 
                     class="w-full px-3 py-2 rounded-xl bg-[#22222a] border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" 
                   />
                 </div>
                 <div>
                   <label class="text-[10px] text-gray-400 block mb-1">Поверх</label>
-                  <input 
+                  <input readonly autocomplete="off" value="3" 
                     id="order-floor" 
                     type="text" 
-                    placeholder="3" 
                     class="w-full px-3 py-2 rounded-xl bg-[#22222a] border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" 
                   />
                 </div>
                 <div>
                   <label class="text-[10px] text-gray-400 block mb-1">Кв. / Офіс</label>
-                  <input 
+                  <input readonly autocomplete="off" value="24" 
                     id="order-apt" 
                     type="text" 
-                    placeholder="24" 
                     class="w-full px-3 py-2 rounded-xl bg-[#22222a] border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" 
                   />
                 </div>
@@ -645,11 +609,11 @@
             <label class="text-[11px] text-gray-400 block mb-1.5">Час доставки</label>
             <div class="grid grid-cols-2 gap-2 text-xs">
               <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#22222a] border border-white/10 cursor-pointer">
-                <input type="radio" name="delivery_time" value="asap" checked onchange="toggleDeliveryTimeSelector(false)" class="accent-[#f59e0b]" />
+                <input type="radio" name="delivery_time" value="asap" checked data-change="toggleDeliveryTimeSelector_false" class="accent-[#f59e0b]" />
                 <span>Якнайшвидше</span>
               </label>
               <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#22222a] border border-white/10 cursor-pointer">
-                <input type="radio" name="delivery_time" value="exact" onchange="toggleDeliveryTimeSelector(true)" class="accent-[#f59e0b]" />
+                <input type="radio" name="delivery_time" value="exact" data-change="toggleDeliveryTimeSelector_true" class="accent-[#f59e0b]" />
                 <span>На точний час</span>
               </label>
             </div>
@@ -739,7 +703,7 @@
                 placeholder="Введіть промокод" 
                 class="flex-1 px-3 py-2 text-xs rounded-xl bg-[#22222a] border border-white/10 uppercase tracking-wider focus:outline-none focus:border-[#f59e0b]"
               />
-              <button onclick="applyPromoCode()" class="px-4 py-2 bg-[#2a2a34] hover:bg-[#343440] text-xs font-bold rounded-xl transition-colors cursor-pointer">
+              <button data-click="applyPromoCode" class="px-4 py-2 bg-[#2a2a34] hover:bg-[#343440] text-xs font-bold rounded-xl transition-colors cursor-pointer">
                 Застосувати
               </button>
             </div>
@@ -763,7 +727,7 @@
               <button 
                 type="button" 
                 id="btn-toggle-bonuses"
-                onclick="toggleBonusSpending()" 
+                data-click="toggleBonusSpending" 
                 class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500 hover:text-black text-[#f59e0b] font-heading font-bold text-xs transition-all cursor-pointer border border-amber-500/30 shadow-sm shrink-0 flex items-center gap-1"
               >
                 <span>Списати</span>
@@ -775,7 +739,7 @@
             <div id="checkout-bonus-input-block" class="hidden pt-2.5 border-t border-white/5 space-y-2">
               <div class="flex items-center justify-between text-[11px] text-gray-400">
                 <span>Макс. для страв: <b id="checkout-max-bonuses" class="text-white">0 ₴</b></span>
-                <button type="button" onclick="useMaxBonuses()" class="text-[#f59e0b] hover:underline font-bold cursor-pointer flex items-center gap-0.5">
+                <button type="button" data-click="useMaxBonuses" class="text-[#f59e0b] hover:underline font-bold cursor-pointer flex items-center gap-0.5">
                   <span>Списати всі доступні</span>
                 </button>
               </div>
@@ -785,7 +749,7 @@
                   id="checkout-bonus-input" 
                   placeholder="Введіть суму бонусів (₴)..." 
                   min="0"
-                  oninput="handleBonusInput(this.value)"
+                  data-input="handleBonusInput"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#141418] border border-white/10 text-white placeholder-gray-500 text-xs focus:outline-none focus:border-[#f59e0b]"
                 />
                 <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">₴</span>
@@ -826,10 +790,10 @@
         <!-- Кнопка відправки -->
         <button 
           id="submit-order-btn"
-          onclick="submitFinalOrder(event)" 
+          data-click="submitFinalOrder" 
           class="w-full py-4 btn-amber font-heading text-sm font-extrabold uppercase tracking-wider shadow-xl active:scale-[0.98] transition-all"
         >
-          Підтвердити замовлення
+          Демозамовлення
         </button>
 
       </div>
@@ -841,8 +805,8 @@
   <!-- ========================================================================= -->
   <!-- 8. МОДАЛЬНЕ ВІКНО КОНФІГУРАТОРА СТРАВИ (DISH CONFIGURATOR)                -->
   <!-- ========================================================================= -->
-  <div id="modal-backdrop" class="hidden fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4" onclick="closeDishConfigurator()">
-    <div id="dish-configurator-modal" class="hidden w-full max-w-lg md:max-w-2xl bg-[#18181c] border border-white/15 rounded-3xl overflow-hidden shadow-2xl modal-enter max-h-[92vh] flex flex-col md:flex-row text-white" onclick="event.stopPropagation()">
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4" data-click="closeDishConfigurator">
+    <div id="dish-configurator-modal" class="hidden w-full max-w-lg md:max-w-2xl bg-[#18181c] border border-white/15 rounded-3xl overflow-hidden shadow-2xl modal-enter max-h-[92vh] flex flex-col md:flex-row text-white" data-click="keepModalOpen">
       
       <!-- Ліва колонка: Фотографія страви -->
       <div class="relative w-full md:w-[44%] h-44 sm:h-52 md:h-auto min-h-[170px] md:min-h-[300px] bg-[#101014] overflow-hidden shrink-0 flex items-center justify-center">
@@ -852,7 +816,7 @@
         <!-- Фотографія страви з сайту -->
         <img id="modal-dish-image" src="" alt="Страва" class="relative z-10 w-full h-full max-h-[170px] sm:max-h-[200px] md:max-h-[270px] object-contain p-2.5 mx-auto transition-transform duration-300 hover:scale-105" />
         
-        <button onclick="closeDishConfigurator()" class="md:hidden absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/70 backdrop-blur-md text-white flex items-center justify-center hover:scale-110 active:scale-95 transition-all shadow-lg cursor-pointer">
+        <button data-click="closeDishConfigurator" class="md:hidden absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/70 backdrop-blur-md text-white flex items-center justify-center hover:scale-110 active:scale-95 transition-all shadow-lg cursor-pointer">
           <span class="material-symbols-outlined text-base">close</span>
         </button>
       </div>
@@ -867,7 +831,7 @@
               <h3 id="modal-dish-title" class="font-heading text-base sm:text-lg font-extrabold text-white leading-tight">Назва страви</h3>
               <span id="modal-dish-weight" class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-md bg-[#24242c] text-[#f59e0b] font-bold">500г</span>
             </div>
-            <button onclick="closeDishConfigurator()" class="hidden md:flex w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white items-center justify-center transition-all cursor-pointer shrink-0">
+            <button data-click="closeDishConfigurator" class="hidden md:flex w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white items-center justify-center transition-all cursor-pointer shrink-0">
               <span class="material-symbols-outlined text-base">close</span>
             </button>
           </div>
@@ -885,12 +849,12 @@
         <!-- Нижня панель: лічильник та кнопка «Додати до кошика» -->
         <div class="pt-3 border-t border-white/10 flex items-center gap-2.5">
           <div class="flex items-center gap-1.5 bg-[#202026] rounded-xl p-1 border border-white/10 shrink-0">
-            <button onclick="changeModalQty(-1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 font-bold active:scale-95 cursor-pointer">−</button>
+            <button data-click="changeModalQty_minus1" class="w-7 h-7 rounded-lg flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 font-bold active:scale-95 cursor-pointer">−</button>
             <span id="modal-qty-count" class="font-heading font-bold text-xs sm:text-sm text-white px-1 min-w-[16px] text-center">1</span>
-            <button onclick="changeModalQty(1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 font-bold active:scale-95 cursor-pointer">+</button>
+            <button data-click="changeModalQty_1" class="w-7 h-7 rounded-lg flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 font-bold active:scale-95 cursor-pointer">+</button>
           </div>
 
-          <button onclick="addConfiguredItemToCart()" class="flex-1 py-3 btn-amber font-heading text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg active:scale-98 transition-all cursor-pointer">
+          <button data-click="addConfiguredItemToCart" class="flex-1 py-3 btn-amber font-heading text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg active:scale-98 transition-all cursor-pointer">
             <span>Додати до кошика</span>
             <span>•</span>
             <span id="modal-add-btn-price">265 ₴</span>
@@ -905,40 +869,41 @@
   <!-- ========================================================================= -->
   <!-- 9. МОДАЛЬНЕ ВІКНО БРОНЮВАННЯ СТОЛИКА В КАФЕ АМБАР                         -->
   <!-- ========================================================================= -->
-  <div id="table-booking-backdrop" class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4" onclick="closeTableBookingModal()">
-    <div id="table-booking-modal" class="hidden w-full max-w-lg bg-[#18181c] border border-white/10 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl modal-enter" onclick="event.stopPropagation()">
+  <div id="table-booking-backdrop" class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4" data-click="closeTableBookingModal">
+    <div id="table-booking-modal" class="hidden w-full max-w-lg bg-[#18181c] border border-white/10 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl modal-enter" data-click="keepModalOpen">
       
       <div class="flex items-center justify-between border-b border-white/10 pb-4">
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-[#f59e0b] text-2xl">restaurant</span>
           <h3 class="font-heading text-xl font-bold text-white">Замовити стіл в «Амбар»</h3>
         </div>
-        <button onclick="closeTableBookingModal()" class="w-8 h-8 rounded-full bg-[#24242c] text-gray-400 hover:text-white flex items-center justify-center">
+        <button data-click="closeTableBookingModal" class="w-8 h-8 rounded-full bg-[#24242c] text-gray-400 hover:text-white flex items-center justify-center">
           <span class="material-symbols-outlined text-base">close</span>
         </button>
       </div>
 
-      <form onsubmit="submitTableBooking(event)" class="space-y-4 text-xs">
+      <form autocomplete="off" data-submit="submitTableBooking" class="space-y-4 text-xs">
+<p class="text-xs font-medium text-amber-300 leading-relaxed">Демоверсія. Контакти вигадані. Дані не надсилаються, оплата не проводиться.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
           <div>
             <div class="flex items-center justify-between h-5 mb-1.5 gap-2">
               <label class="text-gray-400 block whitespace-nowrap truncate">Ваше ім'я</label>
               <span id="booking-name-from-profile" class="hidden text-[10px] text-[#f59e0b] font-medium flex items-center gap-0.5 whitespace-nowrap shrink-0" title="Дані підставлено автоматично з вашого профілю">
                 <span class="material-symbols-outlined text-xs">account_circle</span>
-                <span>З профілю</span>
+                <span>Демо</span>
               </span>
             </div>
-            <input id="booking-name" type="text" required placeholder="Введіть ім'я" class="w-full h-10 px-3.5 rounded-xl bg-[#22222a] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
+            <input readonly autocomplete="off" value="Гість" id="booking-name" type="text" class="w-full h-10 px-3.5 rounded-xl bg-[#22222a] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
           </div>
           <div>
             <div class="flex items-center justify-between h-5 mb-1.5 gap-2">
               <label class="text-gray-400 block whitespace-nowrap truncate">Номер телефону</label>
               <span id="booking-phone-from-profile" class="hidden text-[10px] text-[#f59e0b] font-medium flex items-center gap-0.5 whitespace-nowrap shrink-0" title="Номер підставлено автоматично з вашого профілю">
                 <span class="material-symbols-outlined text-xs">verified</span>
-                <span>З профілю</span>
+                <span>Демо</span>
               </span>
             </div>
-            <input id="booking-phone" type="tel" required placeholder="+38 (0__) ___-__-__" class="w-full h-10 px-3.5 rounded-xl bg-[#22222a] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
+            <input readonly autocomplete="off" value="+380 (00) 000 00 11" id="booking-phone" type="tel" class="w-full h-10 px-3.5 rounded-xl bg-[#22222a] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
           </div>
         </div>
 
@@ -976,9 +941,9 @@
               class="w-full px-3.5 py-2 rounded-xl bg-[#22222a] border border-white/10 text-white focus:outline-none focus:border-[#f59e0b] cursor-pointer [color-scheme:dark]" 
             />
             <div class="flex items-center gap-1.5 mt-1.5">
-              <button type="button" onclick="setBookingDateQuick(0)" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">Сьогодні</button>
-              <button type="button" onclick="setBookingDateQuick(1)" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">Завтра</button>
-              <button type="button" onclick="setBookingDateQuick(2)" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">Післязавтра</button>
+              <button type="button" data-click="setBookingDateQuick_0" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">Сьогодні</button>
+              <button type="button" data-click="setBookingDateQuick_1" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">Завтра</button>
+              <button type="button" data-click="setBookingDateQuick_2" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">Післязавтра</button>
             </div>
           </div>
           <div>
@@ -1007,20 +972,20 @@
               <option value="22:00">22:00</option>
             </select>
             <div class="flex items-center gap-1.5 mt-1.5">
-              <button type="button" onclick="setBookingTimeQuick('18:00')" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">18:00</button>
-              <button type="button" onclick="setBookingTimeQuick('19:00')" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">19:00</button>
-              <button type="button" onclick="setBookingTimeQuick('20:00')" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">20:00</button>
+              <button type="button" data-click="setBookingTimeQuick_1800" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">18:00</button>
+              <button type="button" data-click="setBookingTimeQuick_1900" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">19:00</button>
+              <button type="button" data-click="setBookingTimeQuick_2000" class="text-[10px] px-2 py-0.5 rounded-md bg-[#22222a] hover:bg-[#2e2e38] text-gray-300 hover:text-white border border-white/10 transition-colors">20:00</button>
             </div>
           </div>
         </div>
 
         <div>
           <label class="text-gray-400 block mb-1">Особливі побажання</label>
-          <textarea placeholder="Потрібен стілець для дитини або тихе місце біля вікна..." rows="2" class="w-full px-4 py-2 rounded-xl bg-[#22222a] border border-white/10 text-white focus:outline-none focus:border-[#f59e0b]"></textarea>
+          <textarea readonly autocomplete="off" placeholder="Наприклад, столик біля вікна" rows="2" class="w-full px-4 py-2 rounded-xl bg-[#22222a] border border-white/10 text-white focus:outline-none focus:border-[#f59e0b]"></textarea>
         </div>
 
         <button type="submit" class="w-full py-3.5 btn-amber font-heading font-bold text-xs uppercase tracking-wider shadow-lg active:scale-95">
-          Підтвердити бронь столу
+          Переглянути демобронювання
         </button>
       </form>
 
@@ -1033,9 +998,9 @@
       <div class="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
         <span class="material-symbols-outlined text-3xl">check_circle</span>
       </div>
-      <h3 class="font-heading text-xl font-bold text-white">Стіл успішно заброньовано!</h3>
+      <h3 class="font-heading text-xl font-bold text-white">Демобронювання</h3>
       <p id="booking-conf-summary" class="text-xs text-gray-300 leading-relaxed"></p>
-      <button onclick="closeBookingConfirmModal()" class="w-full py-3 btn-amber font-heading text-xs font-bold uppercase">Чудово</button>
+      <button data-click="closeBookingConfirmModal" class="w-full py-3 btn-amber font-heading text-xs font-bold uppercase">Чудово</button>
     </div>
   </div>
 
@@ -1050,9 +1015,9 @@
       </div>
 
       <div class="text-center">
-        <span class="text-xs font-heading font-bold uppercase tracking-widest text-[#f59e0b]">Замовлення прийнято</span>
-        <h3 class="font-heading text-2xl font-extrabold text-white mt-1">Кухня вже готує!</h3>
-        <p class="text-xs text-gray-400 mt-1">Кур'єр доставить гарячі страви протягом 35–45 хвилин.</p>
+        <span class="text-xs font-heading font-bold uppercase tracking-widest text-[#f59e0b]">Демозамовлення</span>
+        <h3 class="font-heading text-2xl font-extrabold text-white mt-1">Приклад готовий!</h3>
+        <p class="text-xs text-gray-400 mt-1">Ресторан не отримав замовлення. Оплати й доставки не буде.</p>
       </div>
 
       <div class="bg-[#202026] rounded-2xl p-4 space-y-2.5 text-xs">
@@ -1090,7 +1055,7 @@
         </div>
       </div>
 
-      <button onclick="closeOrderSuccessModal()" class="w-full py-3.5 btn-amber font-heading font-bold text-xs uppercase tracking-wider">
+      <button data-click="closeOrderSuccessModal" class="w-full py-3.5 btn-amber font-heading font-bold text-xs uppercase tracking-wider">
         Повернутися до меню
       </button>
 
@@ -1100,7 +1065,7 @@
   <!-- ========================================================================= -->
   <!-- 10.1 ОСОБИСТИЙ КАБІНЕТ КЛІЄНТА (ПРОФІЛЬ, ІСТОРІЯ ЗАМОВЛЕНЬ, БРОНЮВАННЯ)  -->
   <!-- ========================================================================= -->
-  <div id="user-cabinet-backdrop" class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 transition-opacity" onclick="closeCabinetModal()"></div>
+  <div id="user-cabinet-backdrop" class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 transition-opacity" data-click="closeCabinetModal"></div>
   <div id="user-cabinet-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto pointer-events-none">
     <div class="w-full max-w-2xl bg-[#16161a] border border-white/10 rounded-3xl p-5 sm:p-8 space-y-6 shadow-2xl modal-enter pointer-events-auto max-h-[90vh] flex flex-col my-auto">
       
@@ -1121,22 +1086,22 @@
           </div>
         </div>
 
-        <button onclick="closeCabinetModal()" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-colors">
+        <button data-click="closeCabinetModal" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-colors">
           <span class="material-symbols-outlined text-xl">close</span>
         </button>
       </div>
 
       <!-- Вкладки кабінету -->
       <div class="flex gap-2 p-1 bg-[#202028] rounded-2xl shrink-0 text-xs font-heading font-semibold">
-        <button id="cab-tab-btn-orders" onclick="switchCabinetTab('orders')" class="flex-1 py-2.5 rounded-xl bg-[#f59e0b] text-black font-bold transition-all flex items-center justify-center gap-1.5 shadow">
+        <button id="cab-tab-btn-orders" data-click="switchCabinetTab_orders" class="flex-1 py-2.5 rounded-xl bg-[#f59e0b] text-black font-bold transition-all flex items-center justify-center gap-1.5 shadow">
           <span class="material-symbols-outlined text-base">receipt_long</span>
           <span>Замовлення (<span id="cab-tab-orders-count">0</span>)</span>
         </button>
-        <button id="cab-tab-btn-profile" onclick="switchCabinetTab('profile')" class="flex-1 py-2.5 rounded-xl text-gray-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+        <button id="cab-tab-btn-profile" data-click="switchCabinetTab_profile" class="flex-1 py-2.5 rounded-xl text-gray-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
           <span class="material-symbols-outlined text-base">person</span>
           <span>Мої дані & адреса</span>
         </button>
-        <button id="cab-tab-btn-bookings" onclick="switchCabinetTab('bookings')" class="flex-1 py-2.5 rounded-xl text-gray-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+        <button id="cab-tab-btn-bookings" data-click="switchCabinetTab_bookings" class="flex-1 py-2.5 rounded-xl text-gray-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
           <span class="material-symbols-outlined text-base">table_restaurant</span>
           <span>Бронь столиків (<span id="cab-tab-bookings-count">0</span>)</span>
         </button>
@@ -1154,17 +1119,19 @@
 
         <!-- Вкладка 2: Профіль та збережені адреси -->
         <div id="cab-tab-content-profile" class="hidden space-y-4">
-          <form onsubmit="saveUserProfile(event)" class="space-y-4 text-xs">
+
+          <div class="space-y-4 text-xs">
+<p class="text-xs font-medium text-amber-300 leading-relaxed">Демоверсія. Контакти вигадані. Дані не надсилаються, оплата не проводиться.</p>
             <div class="p-4 rounded-2xl bg-[#1e1e26] border border-white/5 space-y-3">
-              <label class="font-heading font-bold text-gray-200 uppercase tracking-wider block text-xs">Особисті дані</label>
+              <label class="font-heading font-bold text-gray-200 uppercase tracking-wider block text-xs">Демонстраційні дані</label>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="text-gray-400 block mb-1">Ваше ім'я</label>
-                  <input id="cab-input-name" type="text" placeholder="Як до вас звертатися" class="w-full px-3.5 py-2.5 rounded-xl bg-[#282834] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
+                  <input readonly autocomplete="off" value="Гість" id="cab-input-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[#282834] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
                 </div>
                 <div>
                   <label class="text-gray-400 block mb-1">Номер телефону</label>
-                  <input id="cab-input-phone" type="tel" placeholder="+38 (0__) ___-__-__" class="w-full px-3.5 py-2.5 rounded-xl bg-[#282834] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
+                  <input readonly autocomplete="off" value="+380 (00) 000 00 11" id="cab-input-phone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl bg-[#282834] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
                 </div>
               </div>
             </div>
@@ -1173,13 +1140,9 @@
               <label class="font-heading font-bold text-gray-200 uppercase tracking-wider block text-xs">Основна адреса доставки в Запоріжжі</label>
               <div class="relative">
                 <label class="text-gray-400 block mb-1">Вулиця та номер будинку</label>
-                <input 
+                <input readonly autocomplete="off" value="вул. Демо-Гриль, 00" 
                   id="cab-input-address" 
-                  type="text" 
-                  autocomplete="off"
-                  oninput="handleProfileAddressInput(this.value)"
-                  onfocus="handleProfileAddressFocus()"
-                  placeholder="наприклад: вул. Демо-Вулиця, 00"
+                  type="text"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#282834] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" 
                 />
                 <!-- Випадаючий список підказок адрес для профілю -->
@@ -1189,28 +1152,27 @@
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="text-gray-400 block mb-1">Під'їзд</label>
-                  <input id="cab-input-entrance" type="text" placeholder="1" class="w-full px-3 py-2 rounded-xl bg-[#282834] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
+                  <input readonly autocomplete="off" value="1" id="cab-input-entrance" type="text" class="w-full px-3 py-2 rounded-xl bg-[#282834] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
                 </div>
                 <div>
                   <label class="text-gray-400 block mb-1">Поверх</label>
-                  <input id="cab-input-floor" type="text" placeholder="3" class="w-full px-3 py-2 rounded-xl bg-[#282834] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
+                  <input readonly autocomplete="off" value="3" id="cab-input-floor" type="text" class="w-full px-3 py-2 rounded-xl bg-[#282834] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
                 </div>
                 <div>
                   <label class="text-gray-400 block mb-1">Квартира</label>
-                  <input id="cab-input-apt" type="text" placeholder="24" class="w-full px-3 py-2 rounded-xl bg-[#282834] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
+                  <input readonly autocomplete="off" value="24" id="cab-input-apt" type="text" class="w-full px-3 py-2 rounded-xl bg-[#282834] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" />
                 </div>
               </div>
             </div>
 
             <div class="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs">
               <span class="material-symbols-outlined text-base shrink-0">verified_user</span>
-              <span>Збережена адреса автоматично підставляється в кошик при нових замовленнях. Жодні банківські дані тут не зберігаються.</span>
+
+              <span>Кошик, бонуси й історія зникають після оновлення сторінки.</span>
             </div>
 
-            <button type="submit" class="w-full py-3.5 btn-amber font-heading font-bold text-xs uppercase tracking-wider shadow-lg active:scale-95">
-              Зберегти профіль
-            </button>
-          </form>
+
+          </div>
         </div>
 
         <!-- Вкладка 3: Бронювання столиків -->
@@ -1218,7 +1180,7 @@
           <div id="cabinet-bookings-list" class="space-y-3">
             <!-- Генерується динамічно -->
           </div>
-          <button onclick="closeCabinetModal(); openTableBookingModal();" class="w-full py-3 rounded-2xl bg-[#242430] hover:bg-[#2e2e3c] text-white border border-white/10 font-heading text-xs font-bold transition-colors flex items-center justify-center gap-2">
+          <button data-click="bookFromCabinet" class="w-full py-3 rounded-2xl bg-[#242430] hover:bg-[#2e2e3c] text-white border border-white/10 font-heading text-xs font-bold transition-colors flex items-center justify-center gap-2">
             <span class="material-symbols-outlined text-base text-[#f59e0b]">add_circle</span>
             <span>Забронювати новий стіл</span>
           </button>
@@ -1226,421 +1188,15 @@
 
       </div>
 
-      <!-- Футер кабінету з кнопками виходу та видалення акаунта -->
       <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-gray-400 shrink-0 flex-wrap gap-2">
-        <button type="button" onclick="clientLogout()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer border border-white/5 font-medium">
-          <span class="material-symbols-outlined text-sm">logout</span>
-          <span>Вийти з акаунта</span>
-        </button>
 
-        <button type="button" onclick="clientDeleteAccount()" class="text-rose-400 hover:text-rose-300 transition-colors font-medium flex items-center gap-1 cursor-pointer hover:underline text-[11px]">
-          <span class="material-symbols-outlined text-sm">delete_forever</span>
-          <span>Видалити акаунт</span>
+        <span>Демо • лише до оновлення сторінки</span>
+        <button type="button" data-click="resetDemoHistory" class="text-rose-400 hover:text-rose-300 transition-colors font-medium flex items-center gap-1 cursor-pointer hover:underline text-[11px]">
+          <span class="material-symbols-outlined text-sm">delete</span>
+          <span>Очистити історію</span>
         </button>
       </div>
 
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- 10.2 РЕЄСТРАЦІЯ ТА АВТОРИЗАЦІЯ КЛІЄНТА ЗА SMS-КОДОМ                       -->
-  <!-- ========================================================================= -->
-  <div id="client-auth-backdrop" class="hidden fixed inset-0 bg-black/75 backdrop-blur-md z-50 transition-opacity" onclick="closeClientAuthModal()"></div>
-  <div id="client-auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto pointer-events-none">
-    <div class="w-full max-w-md bg-[#18181e] border border-white/10 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl modal-enter pointer-events-auto my-auto text-white">
-      
-      <!-- Заголовок -->
-      <div class="flex items-center justify-between pb-4 border-b border-white/10">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#f59e0b]">
-            <span class="material-symbols-outlined text-xl">account_circle</span>
-          </div>
-          <div>
-            <h3 class="font-heading font-extrabold text-base text-white">Вхід до особистого кабінету</h3>
-            <p class="text-xs text-gray-400">Швидкий доступ без паролів та SMS</p>
-          </div>
-        </div>
-        <button onclick="closeClientAuthModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <!-- Форма миттєвого входу за номером телефону (100% БЕЗКОШТОВНО, БЕЗ SMS) -->
-      <form id="client-auth-form" onsubmit="submitInstantAuth(event); return false;" class="space-y-4">
-        <div>
-          <label class="text-xs text-gray-300 block mb-1.5 font-medium">Ваш номер телефону <span class="text-[#f59e0b]">*</span></label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#f59e0b] text-lg">phone</span>
-            <input 
-              id="auth-phone-input" 
-              type="tel" 
-              placeholder="+38 (0__) ___-__-__" 
-              autocomplete="tel"
-              class="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#22222a] border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b] tracking-wide"
-            />
-          </div>
-          <p id="auth-error-msg" class="text-[11px] text-rose-400 mt-1.5 hidden font-bold"></p>
-          <p class="text-[11px] text-gray-400 mt-1">Введіть номер для зв'язку під час доставки або броні</p>
-        </div>
-
-        <div>
-          <label class="text-xs text-gray-300 block mb-1.5 font-medium">Ваше ім'я (необов'язково)</label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-lg">person</span>
-            <input 
-              id="auth-name-input" 
-              type="text" 
-              placeholder="наприклад: Дмитро" 
-              autocomplete="name"
-              class="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#22222a] border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]"
-            />
-          </div>
-        </div>
-
-        <button 
-          id="btn-auth-submit"
-          type="button" 
-          onclick="submitInstantAuth(event)"
-          class="w-full py-3.5 btn-amber font-heading font-bold text-xs uppercase tracking-wider shadow-lg active:scale-95 flex items-center justify-center gap-2 cursor-pointer select-none"
-        >
-          <span>Увійти / Зареєструватися</span>
-          <span class="material-symbols-outlined text-base">arrow_forward</span>
-        </button>
-      </form>
-
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- 10.3 АВТОРИЗАЦІЯ В АДМІН-ПАНЕЛЬ РЕСТОРАНУ                                 -->
-  <!-- ========================================================================= -->
-  <div id="admin-login-backdrop" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 transition-opacity" onclick="closeAdminLoginModal()"></div>
-  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto pointer-events-none">
-    <div class="w-full max-w-sm bg-[#16161c] border border-white/15 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl modal-enter pointer-events-auto my-auto text-white">
-      
-      <div class="text-center space-y-2">
-        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-[#f59e0b] mx-auto flex items-center justify-center">
-          <span class="material-symbols-outlined text-2xl">admin_panel_settings</span>
-        </div>
-        <h3 class="font-heading font-extrabold text-base text-white">Вхід для персоналу</h3>
-        <p class="text-xs text-gray-400">Панель керування замовленнями кафе «Амбар»</p>
-      </div>
-
-      <form onsubmit="submitAdminLogin(event)" class="space-y-4 text-xs">
-        <div>
-          <label class="text-gray-400 block mb-1">Логін адміністратора</label>
-          <input 
-            id="admin-login-username" 
-            type="text" 
-            placeholder="Введіть логін" 
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#22222a] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" 
-            required 
-          />
-        </div>
-
-        <div>
-          <label class="text-gray-400 block mb-1">Пароль</label>
-          <input 
-            id="admin-login-password" 
-            type="password" 
-            placeholder="••••••••" 
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#22222a] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]" 
-            required 
-          />
-        </div>
-
-        <p id="admin-login-error" class="text-rose-400 text-xs text-center hidden">Невірний логін або пароль</p>
-
-        <button type="submit" class="w-full py-3.5 btn-amber font-heading font-bold text-xs uppercase tracking-wider shadow-lg active:scale-95 cursor-pointer">
-          Увійти в панель
-        </button>
-
-      </form>
-
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- 10.4 ПОВНОЦІННИЙ ДАШБОРД АДМІНІСТРАТОРА                                   -->
-  <!-- ========================================================================= -->
-  <div id="admin-dashboard-backdrop" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 transition-opacity"></div>
-  <div id="admin-dashboard-modal" class="hidden fixed inset-0 z-50 overflow-y-auto p-0 sm:p-6 flex flex-col">
-    <div class="w-full max-w-6xl bg-[#141418] border-0 sm:border border-white/10 rounded-none sm:rounded-3xl p-3.5 sm:p-8 space-y-4 sm:space-y-6 shadow-2xl modal-enter mx-auto my-0 sm:my-auto flex flex-col min-h-screen sm:min-h-0 sm:max-h-[94vh] text-white">
-      
-      <!-- Шапка адмінки -->
-      <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/10 shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#f59e0b] shrink-0">
-            <span class="material-symbols-outlined text-xl sm:text-2xl">restaurant_menu</span>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h2 class="font-heading font-extrabold text-sm sm:text-lg text-white truncate">Панель «Амбар»</h2>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[9px] sm:text-[10px] font-bold shrink-0">
-                🟢 Онлайн
-              </span>
-            </div>
-            <p id="adm-sync-text" class="text-[10px] sm:text-xs text-gray-400 truncate">Хмара: Оновлено щойно</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-          <!-- Кнопка оновлення -->
-          <button onclick="manualSyncAdmin()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-[#f59e0b] border border-white/10 transition-colors flex items-center gap-1 text-xs font-bold cursor-pointer" title="Перевірити нові замовлення зараз">
-            <span class="material-symbols-outlined text-base">sync</span>
-            <span class="hidden md:inline">Оновити</span>
-          </button>
-
-          <!-- Кнопка скидання всієї бази даних до нуля -->
-          <button onclick="adminResetEntireDatabase()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 transition-colors flex items-center gap-1 text-xs font-bold cursor-pointer" title="Скинути базу даних до нуля">
-            <span class="material-symbols-outlined text-base">delete_forever</span>
-            <span class="hidden md:inline">Скинути базу</span>
-          </button>
-
-          <!-- Перемикач звуку нових замовлень -->
-          <button id="adm-sound-toggle" onclick="toggleAdminSound()" class="p-2 sm:p-2 rounded-xl bg-white/5 hover:bg-white/10 text-[#f59e0b] border border-white/10 transition-colors flex items-center justify-center cursor-pointer" title="Звукове сповіщення нових замовлень">
-            <span id="adm-sound-icon" class="material-symbols-outlined text-base">volume_up</span>
-          </button>
-
-          <!-- Кнопка виходу -->
-          <button onclick="logoutAdmin()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-gray-300 hover:text-rose-300 border border-white/10 text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer" title="Вийти з панелі">
-            <span class="material-symbols-outlined text-base">logout</span>
-            <span class="hidden sm:inline">Вийти</span>
-          </button>
-
-          <!-- Закрити -->
-          <button onclick="closeAdminDashboard()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer" title="Закрити вікно">
-            <span class="material-symbols-outlined text-lg sm:text-xl">close</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Зведена аналітика за день (Bento grid) -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 shrink-0 text-xs">
-        <div class="p-2.5 sm:p-3.5 rounded-2xl bg-[#1c1c24] border border-white/5 space-y-1">
-          <span class="text-gray-400 block text-[10px] sm:text-[11px]">Загальна виручка</span>
-          <span id="adm-stat-revenue" class="font-heading font-extrabold text-base sm:text-xl text-[#f59e0b]">0 ₴</span>
-        </div>
-        <div class="p-2.5 sm:p-3.5 rounded-2xl bg-[#1c1c24] border border-white/5 space-y-1">
-          <span class="text-gray-400 block text-[10px] sm:text-[11px]">Всього замовлень</span>
-          <span id="adm-stat-orders" class="font-heading font-extrabold text-base sm:text-xl text-white">0</span>
-        </div>
-        <div class="p-2.5 sm:p-3.5 rounded-2xl bg-[#1c1c24] border border-white/5 space-y-1">
-          <span class="text-gray-400 block text-[10px] sm:text-[11px]">Середній чек</span>
-          <span id="adm-stat-avg" class="font-heading font-extrabold text-base sm:text-xl text-emerald-400">0 ₴</span>
-        </div>
-        <div class="p-2.5 sm:p-3.5 rounded-2xl bg-[#1c1c24] border border-white/5 space-y-1">
-          <span class="text-gray-400 block text-[10px] sm:text-[11px]">Броней столиків</span>
-          <span id="adm-stat-bookings" class="font-heading font-extrabold text-base sm:text-xl text-sky-400">0</span>
-        </div>
-      </div>
-
-      <!-- Блок навігації: Вкладки та окремий рядок фільтрів -->
-      <div class="space-y-2.5 shrink-0">
-        <!-- Головні перемикачі (Замовлення / Броні) -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#1a1a22] rounded-2xl text-xs font-heading font-bold w-full">
-          <button id="adm-tab-btn-orders" onclick="switchAdminTab('orders')" class="py-2.5 rounded-xl bg-[#f59e0b] text-black transition-all flex items-center justify-center gap-1.5 shadow">
-            <span class="material-symbols-outlined text-base">local_shipping</span>
-            <span>Замовлення (<span id="adm-count-orders">0</span>)</span>
-          </button>
-          <button id="adm-tab-btn-bookings" onclick="switchAdminTab('bookings')" class="py-2.5 rounded-xl text-gray-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
-            <span class="material-symbols-outlined text-base">table_bar</span>
-            <span>Бронювання (<span id="adm-count-bookings">0</span>)</span>
-          </button>
-        </div>
-
-        <!-- Окремий повноширинний горизонтальний фільтр статусів замовлень -->
-        <div id="adm-orders-filter-bar" class="flex items-center gap-1.5 text-xs overflow-x-auto no-scrollbar py-1 px-0.5 w-full">
-          <span class="text-gray-500 text-[11px] mr-1 shrink-0 font-medium">Фільтр:</span>
-          <button onclick="setAdminOrderFilter('all')" class="adm-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-white/15 text-[#f59e0b] font-bold cursor-pointer transition-colors" data-filter="all">Всі</button>
-          <button onclick="setAdminOrderFilter('prep')" class="adm-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-[#1e1e28] hover:bg-white/10 text-gray-300 cursor-pointer transition-colors" data-filter="prep">👨‍🍳 Готуються</button>
-          <button onclick="setAdminOrderFilter('ready')" class="adm-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-[#1e1e28] hover:bg-white/10 text-gray-300 cursor-pointer transition-colors" data-filter="ready">🥡 Готові</button>
-          <button onclick="setAdminOrderFilter('deliv')" class="adm-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-[#1e1e28] hover:bg-white/10 text-gray-300 cursor-pointer transition-colors" data-filter="deliv">🛵 В дорозі</button>
-          <button onclick="setAdminOrderFilter('done')" class="adm-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-[#1e1e28] hover:bg-white/10 text-gray-300 cursor-pointer transition-colors" data-filter="done">✅ Доставлені / Видано</button>
-          <button onclick="setAdminOrderFilter('cancelled')" class="adm-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-[#1e1e28] hover:bg-white/10 text-gray-300 cursor-pointer transition-colors" data-filter="cancelled">❌ Скасовані</button>
-        </div>
-
-        <!-- Окремий повноширинний фільтр статусів бронювань столиків -->
-        <div id="adm-bookings-filter-bar" class="hidden flex items-center gap-1.5 text-xs overflow-x-auto no-scrollbar py-1 px-0.5 w-full">
-          <span class="text-gray-500 text-[11px] mr-1 shrink-0 font-medium">Фільтр:</span>
-          <button onclick="setAdminBookingFilter('all')" class="adm-b-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-white/15 text-[#f59e0b] font-bold cursor-pointer transition-colors" data-bfilter="all">Всі</button>
-          <button onclick="setAdminBookingFilter('pending')" class="adm-b-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-[#1e1e28] hover:bg-white/10 text-gray-300 cursor-pointer transition-colors" data-bfilter="pending">⏳ Очікують</button>
-          <button onclick="setAdminBookingFilter('confirmed')" class="adm-b-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-[#1e1e28] hover:bg-white/10 text-gray-300 cursor-pointer transition-colors" data-bfilter="confirmed">✅ Підтверджені</button>
-          <button onclick="setAdminBookingFilter('seated')" class="adm-b-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-[#1e1e28] hover:bg-white/10 text-gray-300 cursor-pointer transition-colors" data-bfilter="seated">🍷 Гості в залі</button>
-          <button onclick="setAdminBookingFilter('finished')" class="adm-b-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-[#1e1e28] hover:bg-white/10 text-gray-300 cursor-pointer transition-colors" data-bfilter="finished">✨ Стіл вільний</button>
-        </div>
-      </div>
-
-      <!-- Вміст списку замовлень / бронювань (плавний природний скрол) -->
-      <div class="flex-1 sm:overflow-y-auto space-y-4 pr-0 sm:pr-1 no-scrollbar pb-8 sm:pb-0">
-        <!-- Список замовлень -->
-        <div id="adm-content-orders" class="space-y-3">
-          <div id="adm-orders-list" class="space-y-3">
-            <!-- Генерується динамічно -->
-          </div>
-        </div>
-
-        <!-- Список бронювань -->
-        <div id="adm-content-bookings" class="hidden space-y-3">
-          <div id="adm-bookings-list" class="space-y-3">
-            <!-- Генерується динамічно -->
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- 10.5 РЕДАГУВАННЯ ЗАМОВЛЕННЯ ТА ДОДАВАННЯ СТРАВ З МЕНЮ                     -->
-  <!-- ========================================================================= -->
-  <div id="admin-edit-order-backdrop" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 transition-opacity" onclick="closeEditOrderModal()"></div>
-  <div id="admin-edit-order-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto pointer-events-none">
-    <div class="w-full max-w-2xl bg-[#181820] border border-white/15 rounded-3xl p-5 sm:p-7 space-y-5 shadow-2xl modal-enter pointer-events-auto my-auto text-white max-h-[92vh] flex flex-col">
-      
-      <!-- Шапка модалки -->
-      <div class="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#f59e0b]">
-            <span class="material-symbols-outlined text-xl">edit_note</span>
-          </div>
-          <div>
-            <h3 class="font-heading font-extrabold text-sm sm:text-base text-white">Редагування замовлення <span id="edit-order-id-title" class="text-[#f59e0b]">#AB-000000</span></h3>
-            <p class="text-xs text-gray-400">Додавання страв або зміна кількості за запитом клієнта</p>
-          </div>
-        </div>
-        <button onclick="closeEditOrderModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
-          <span class="material-symbols-outlined text-lg">close</span>
-        </button>
-      </div>
-
-      <!-- Вміст зі скролом -->
-      <div class="flex-1 overflow-y-auto space-y-4 pr-1 no-scrollbar text-xs">
-        
-        <!-- Секція 1: Поточні позиції у замовленні -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-heading font-bold text-gray-300 uppercase tracking-wider text-[11px]">Поточні страви в чеку:</span>
-            <span id="edit-order-items-count" class="text-gray-400 text-[11px]">0 позицій</span>
-          </div>
-          <div id="edit-order-items-list" class="space-y-2 max-h-52 overflow-y-auto pr-1">
-            <!-- Генерується динамічно -->
-          </div>
-        </div>
-
-        <!-- Секція 2: Пошук та додавання нової страви з меню ресторану -->
-        <div class="p-3.5 rounded-2xl bg-[#20202a] border border-white/10 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span class="font-heading font-bold text-[#f59e0b] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-sm">add_circle</span>
-              <span>Додати нову страву з меню ресторану</span>
-            </span>
-
-            <!-- Кнопка вибору безпосередньо в основному меню сайту -->
-            <button 
-              type="button" 
-              onclick="switchToMainSiteOrderEdit()" 
-              class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-[#f59e0b] hover:bg-[#f59e0b] hover:text-black font-heading font-bold text-[11px] transition-all flex items-center gap-1.5 cursor-pointer border border-amber-500/30 shrink-0"
-              title="Перейти до повного каталогу сайту та вибирати страви наочно"
-            >
-              <span class="material-symbols-outlined text-sm">storefront</span>
-              <span>Вибрати в основному меню на сайті</span>
-            </button>
-          </div>
-
-          <!-- Пошуковий рядок -->
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-base">search</span>
-            <input 
-              id="edit-order-search-input" 
-              type="text" 
-              placeholder="Введіть назву страви (наприклад: шашлик, лаваш, піца, кола)..." 
-              class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#16161c] border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#f59e0b]"
-              oninput="handleEditOrderSearch(this.value)"
-            />
-          </div>
-
-          <!-- Усі категорії як в основному меню ресторану -->
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-1.5 text-[10px] no-scrollbar">
-            <button onclick="filterEditOrderCategory('all')" class="edit-cat-btn px-2.5 py-1 rounded-lg bg-white/15 text-[#f59e0b] font-bold whitespace-nowrap cursor-pointer" data-cat="all">Всі страви</button>
-            <button onclick="filterEditOrderCategory('mangal')" class="edit-cat-btn px-2.5 py-1 rounded-lg hover:bg-white/5 text-gray-400 whitespace-nowrap cursor-pointer" data-cat="mangal">🥩 Мангал</button>
-            <button onclick="filterEditOrderCategory('pizza')" class="edit-cat-btn px-2.5 py-1 rounded-lg hover:bg-white/5 text-gray-400 whitespace-nowrap cursor-pointer" data-cat="pizza">🍕 Піца</button>
-            <button onclick="filterEditOrderCategory('sushi')" class="edit-cat-btn px-2.5 py-1 rounded-lg hover:bg-white/5 text-gray-400 whitespace-nowrap cursor-pointer" data-cat="sushi">🍣 Суші</button>
-            <button onclick="filterEditOrderCategory('setu')" class="edit-cat-btn px-2.5 py-1 rounded-lg hover:bg-white/5 text-gray-400 whitespace-nowrap cursor-pointer" data-cat="setu">🍱 Сети</button>
-            <button onclick="filterEditOrderCategory('burgers')" class="edit-cat-btn px-2.5 py-1 rounded-lg hover:bg-white/5 text-gray-400 whitespace-nowrap cursor-pointer" data-cat="burgers">🍔 Бургери</button>
-            <button onclick="filterEditOrderCategory('wok')" class="edit-cat-btn px-2.5 py-1 rounded-lg hover:bg-white/5 text-gray-400 whitespace-nowrap cursor-pointer" data-cat="wok">🍜 WOK & Паста</button>
-            <button onclick="filterEditOrderCategory('supov')" class="edit-cat-btn px-2.5 py-1 rounded-lg hover:bg-white/5 text-gray-400 whitespace-nowrap cursor-pointer" data-cat="supov">🍲 Супи</button>
-            <button onclick="filterEditOrderCategory('salaty')" class="edit-cat-btn px-2.5 py-1 rounded-lg hover:bg-white/5 text-gray-400 whitespace-nowrap cursor-pointer" data-cat="salaty">🥗 Салати</button>
-            <button onclick="filterEditOrderCategory('zakuski')" class="edit-cat-btn px-2.5 py-1 rounded-lg hover:bg-white/5 text-gray-400 whitespace-nowrap cursor-pointer" data-cat="zakuski">🧀 Закуски</button>
-            <button onclick="filterEditOrderCategory('deserty')" class="edit-cat-btn px-2.5 py-1 rounded-lg hover:bg-white/5 text-gray-400 whitespace-nowrap cursor-pointer" data-cat="deserty">🍰 Десерти</button>
-            <button onclick="filterEditOrderCategory('napitki')" class="edit-cat-btn px-2.5 py-1 rounded-lg hover:bg-white/5 text-gray-400 whitespace-nowrap cursor-pointer" data-cat="napitki">🥤 Напої</button>
-          </div>
-
-          <!-- Список знайдених страв з меню -->
-          <div id="edit-order-menu-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
-            <!-- Генерується динамічно -->
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Футер модалки з фінальним підсумком та кнопкою збереження -->
-      <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-        <div class="text-xs">
-          <span class="text-gray-400 block text-[11px]">Оновлена сума замовлення:</span>
-          <div class="flex items-baseline gap-2">
-            <span id="edit-order-new-total" class="font-heading font-extrabold text-lg text-[#f59e0b]">0 ₴</span>
-            <span id="edit-order-diff" class="text-[11px] text-emerald-400 font-medium"></span>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button onclick="closeEditOrderModal()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 font-heading text-xs font-bold transition-colors cursor-pointer">
-            Скасувати
-          </button>
-          <button onclick="saveEditOrderChanges()" class="px-5 py-2.5 btn-amber font-heading text-xs font-bold uppercase tracking-wider shadow-lg active:scale-95 flex items-center gap-1.5 cursor-pointer">
-            <span class="material-symbols-outlined text-sm">check_circle</span>
-            <span>Зберегти зміни</span>
-          </button>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- 10.6 ПЛАВАЮЧИЙ БАР РЕДАГУВАННЯ ЗАМОВЛЕННЯ В ОСНОВНОМУ МЕНЮ НА САЙТІ       -->
-  <!-- ========================================================================= -->
-  <div id="main-menu-order-edit-bar" class="hidden fixed bottom-5 inset-x-3 sm:inset-x-auto sm:right-6 sm:left-6 max-w-4xl mx-auto bg-[#181822] border-2 border-[#f59e0b] rounded-2xl shadow-2xl p-3 sm:p-4 z-50 flex flex-col sm:flex-row items-center justify-between gap-3 modal-enter backdrop-blur-xl">
-    <div class="flex items-center gap-3 w-full sm:w-auto">
-      <div class="w-10 h-10 rounded-xl bg-[#f59e0b]/20 text-[#f59e0b] flex items-center justify-center shrink-0 border border-[#f59e0b]/30">
-        <span class="material-symbols-outlined text-xl">restaurant_menu</span>
-      </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="font-heading font-extrabold text-white text-xs sm:text-sm">Режим додавання страв у замовлення <span id="bar-edit-order-id" class="text-[#f59e0b]">#AB-000000</span></span>
-          <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase border border-amber-500/30">Адмін</span>
-        </div>
-        <p class="text-[11px] text-gray-300">Вибирайте будь-які страви в меню сайту нижче та натискайте <b class="text-[#f59e0b]">«+»</b></p>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
-      <div class="text-right mr-2 hidden sm:block">
-        <span class="text-[10px] text-gray-400 block">Сума чека:</span>
-        <span id="bar-edit-order-total" class="font-heading font-extrabold text-sm text-[#f59e0b]">0 ₴</span>
-      </div>
-      <button onclick="openEditOrderModal(editingOrderId)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-heading text-xs font-bold transition-all flex items-center gap-1 cursor-pointer">
-        <span class="material-symbols-outlined text-sm">receipt_long</span>
-        <span>Чек (<span id="bar-edit-order-count">0</span>)</span>
-      </button>
-      <button onclick="saveEditOrderChanges()" class="px-4 py-2 rounded-xl btn-amber font-heading text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1 cursor-pointer shadow-lg active:scale-95">
-        <span class="material-symbols-outlined text-sm">check_circle</span>
-        <span>Зберегти</span>
-      </button>
-      <button onclick="cancelMainSiteOrderEdit()" class="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-gray-400 hover:text-rose-400 transition-all cursor-pointer" title="Скасувати редагування">
-        <span class="material-symbols-outlined text-base">close</span>
-      </button>
     </div>
   </div>
 
@@ -1652,7 +1208,7 @@
       
       <!-- Колонка 1: Бренд -->
       <div class="space-y-3">
-        <a href="#" onclick="if (document.body.classList.contains('in-basket')) closeCartDrawer(); else scrollToMenu('all'); return false;" class="inline-block">
+        <a href="#" data-click="showMenu" class="inline-block">
           <img 
             src="assets/original_logo.png" 
             alt="АМБАР" 
@@ -1667,12 +1223,12 @@
       <div class="space-y-2">
         <h4 class="font-heading font-bold text-white uppercase tracking-wider text-xs">Категорії меню</h4>
         <ul class="space-y-1.5">
-          <li><a href="#" onclick="browseCategory('mangal'); return false;" class="hover:text-[#f59e0b]">Шашлик та мангал гриль</a></li>
-          <li><a href="#" onclick="browseCategory('pizza'); return false;" class="hover:text-[#f59e0b]">Піца з дров'яної печі</a></li>
-          <li><a href="#" onclick="browseCategory('sushi'); return false;" class="hover:text-[#f59e0b]">Суші та роли</a></li>
-          <li><a href="#" onclick="browseCategory('setu'); return false;" class="hover:text-[#f59e0b]">Великі сети суші</a></li>
-          <li><a href="#" onclick="browseCategory('burgers'); return false;" class="hover:text-[#f59e0b]">Бургери Black Angus</a></li>
-          <li><a href="#" onclick="browseCategory('wok'); return false;" class="hover:text-[#f59e0b]">Локшина WOK та паста</a></li>
+          <li><a href="#" data-click="browseCategory_mangal" class="hover:text-[#f59e0b]">Шашлик та мангал гриль</a></li>
+          <li><a href="#" data-click="browseCategory_pizza" class="hover:text-[#f59e0b]">Піца з дров'яної печі</a></li>
+          <li><a href="#" data-click="browseCategory_sushi" class="hover:text-[#f59e0b]">Суші та роли</a></li>
+          <li><a href="#" data-click="browseCategory_setu" class="hover:text-[#f59e0b]">Великі сети суші</a></li>
+          <li><a href="#" data-click="browseCategory_burgers" class="hover:text-[#f59e0b]">Бургери Black Angus</a></li>
+          <li><a href="#" data-click="browseCategory_wok" class="hover:text-[#f59e0b]">Локшина WOK та паста</a></li>
         </ul>
       </div>
 
@@ -1709,15 +1265,10 @@
 
     </div>
 
-    <!-- Нижня плашка футеру з входом в адмінку -->
     <div class="max-w-container-max mx-auto pt-8 mt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-gray-500">
       <p>© 2026 Кафе «Амбар» Запоріжжя. Всі права захищені.</p>
-      <button onclick="openAdminLoginModal()" class="hover:text-gray-300 text-gray-500 transition-colors flex items-center gap-1.5 cursor-pointer py-1 px-2 rounded-lg hover:bg-white/5">
-        <span class="material-symbols-outlined text-sm">lock</span>
-        <span>Панель адміністратора</span>
-      </button>
     </div>
-    <p data-portfolio-disclaimer class="max-w-3xl mx-auto mt-8 px-2 text-center leading-relaxed" style="color:#a1a1aa;font-size:.875rem;">Цей сайт створено Дмитром Качаном виключно як приклад роботи для портфоліо. Це не офіційний сайт бізнесу. Права на назви, логотипи та сторонні матеріали належать їхнім правовласникам.</p>
+    <p data-portfolio-disclaimer class="max-w-3xl mx-auto mt-8 px-2 text-center leading-relaxed">Цей сайт створено Дмитром Качаном виключно як приклад роботи для портфоліо. Це не офіційний сайт бізнесу. Права на назви, логотипи та сторонні матеріали належать їхнім правовласникам.</p>
   </footer>
 
   <!-- ========================================================================= -->
@@ -1728,12 +1279,12 @@
     <span id="toast-msg">Страва додана</span>
   </div>
 
-  <!-- Повний довідник вулиць Запоріжжя для автодоповнення -->
-  <script src="streets_data.js?v=20260904_final"></script>
   <!-- База даних повного меню з 351 страви -->
   <script src="menu_data.js?v=20260904_final"></script>
   <!-- Основна логіка додатку -->
-  <script src="app.js?v=demo-contacts-1"></script>
-  <script src="grill-ui.js?v=1"></script>
+  <script src="app.js?v=demo-2"></script>
+  <script src="grill-ui.js?v=demo-2"></script>
+
+  <script src="actions.js?v=demo-2"></script>
 </body>
 </html>

@@ -59,7 +59,6 @@ document.addEventListener('DOMContentLoaded',syncBasketRoute);
 function clearBasket(){
   if(!confirm('Видалити всі страви з кошика?')) return;
   AppState.cart=[];
-  saveState();
   updateCartUI();
 }
 let lastCount;
@@ -88,9 +87,8 @@ function quantityControl(key){
   return row;
 }
 function syncMenuQuantities(){
-  const editing=typeof editingOrderId!=='undefined' && editingOrderId;
   const groups=new Map();
-  if(!editing) for(const line of AppState.cart){
+  for(const line of AppState.cart){
     const id=String(line.id);
     if(!groups.has(id)) groups.set(id,new Map());
     const variants=groups.get(id), size=line.size||'';
@@ -100,10 +98,10 @@ function syncMenuQuantities(){
   for(const card of document.querySelectorAll('#food-grid-container .food-card')){
     const add=card.querySelector('.btn-amber');
     if(!add) continue;
-    const id=add.getAttribute('onclick')?.match(/\('([^']+)'\)/)?.[1];
+    const id=add.dataset.id;
     if(!id) continue;
     const variants=groups.get(id);
-    const pizza=add.getAttribute('onclick').startsWith('openDishConfigurator');
+    const pizza=add.dataset.click==="openDishConfigurator";
     if(!pizza && !add.dataset.plus){
       add.dataset.plus='true';
       add.firstElementChild.textContent='add';
@@ -197,7 +195,6 @@ function openCartDrawer(){
     if(!input || !profile[field]) continue;
     if(!input.value.trim()){
       input.value=profile[field];
-      if(field==='address') handleAddressInput(input.value);
     }
     const badge=document.getElementById('order-'+field+'-from-profile');
     if(badge) badge.classList.toggle('hidden',input.value.trim()!==String(profile[field]));
@@ -208,7 +205,7 @@ updateCartUI=function(){
   renderOriginalCart();
   const items=AppState.cart;
   updateBasketLabels(items.reduce((sum,i)=>sum+i.quantity,0),items.reduce((sum,i)=>sum+i.quantity*i.price,0));
-  for(const btn of document.querySelectorAll('#drawer-cart-items button[onclick^="changeCartItemQty"]')){
+  for(const btn of document.querySelectorAll('#drawer-cart-items button[data-click^="changeCartItemQty"]')){
     btn.setAttribute('aria-label',btn.textContent.trim()==='+'?'Збільшити кількість':'Зменшити кількість');
   }
 };
@@ -219,7 +216,7 @@ renderMenuGrid=function(){
 };
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||!document.body.classList.contains('in-basket')) return;
-  if(document.querySelector('#modal-backdrop:not(.hidden), #address-suggestions:not(.hidden), #user-cabinet-modal:not(.hidden), #client-auth-modal:not(.hidden)')) return;
+  if(document.querySelector('#modal-backdrop:not(.hidden), #user-cabinet-modal:not(.hidden)')) return;
   event.stopImmediatePropagation();
   closeCartDrawer();
 },true);
